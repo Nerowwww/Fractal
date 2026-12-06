@@ -2,9 +2,15 @@ package ru.smak.fractal05_405_2026.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -30,44 +36,88 @@ fun App(
     painter: ComposableFractalPainter,
 ) {
     MaterialTheme {
-        Canvas(
-            Modifier
-                .fillMaxSize()
-                .padding(8.dp)
-                .background(Color.White)
-                .onSizeChanged { viewModel.onCanvasSizeChange(it) }
-        ) {
-            with(painter) {
-                drawScope = this@Canvas
-                paint(viewModel.plane)
-            }
-        }
-        Canvas(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(8.dp)
-                .onPointerEvent(PointerEventType.Press) {
-                    viewModel.showSelection = true
-                    viewModel.addSelectionPoint(it.changes.first().position)
+        var menu by remember { mutableStateOf(false) }
+        var formatMenu by remember { mutableStateOf(false) }
+        Column(Modifier.fillMaxSize()) {
+            Box {
+                TextButton(onClick = { menu = true }) {
+                    Text("⋮", style = MaterialTheme.typography.headlineSmall)
                 }
-                .onPointerEvent(PointerEventType.Release) {
-                    viewModel.showSelection = false
-                    viewModel.clearSelection()
+                DropdownMenu(
+                    expanded = menu,
+                    onDismissRequest = { menu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Сохранить как изображение") },
+                        onClick = {
+                            menu = false
+                            formatMenu = true
+                            // TODO: сохранить фрактал как изображение
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Сохранить как JSON") },
+                        onClick = {
+                            menu = false
+                            // TODO: сохранить фрактал в JSON
+                        }
+                    )
                 }
-                .onPointerEvent(PointerEventType.Move) {
-                    if (viewModel.showSelection) {
-                        viewModel.addSelectionPoint(it.changes.first().position)
+                DropdownMenu(
+                    expanded = formatMenu,
+                    onDismissRequest = { formatMenu = false },
+                ) {
+                    listOf("png", "jpg", "bmp").forEach { format ->
+                        DropdownMenuItem(
+                            text = { Text(format.uppercase()) },
+                            onClick = {
+                                formatMenu = false
+                                // TODO: сохранить фрактал в формате format
+                            },
+                        )
                     }
                 }
-                .clipToBounds()
-        ) {
-            if (viewModel.showSelection && viewModel.selectionRect.isDefined) {
-                this.drawRect(
-                    Color.Blue,
-                    viewModel.selectionRect.topLeft!!,
-                    viewModel.selectionRect.size!!,
-                    0.4f,
-                )
+
+            }
+            Canvas(
+                Modifier
+                    .fillMaxSize()
+                    .padding(8.dp)
+                    .background(Color.White)
+                    .onSizeChanged { viewModel.onCanvasSizeChange(it) }
+            ) {
+                with(painter) {
+                    drawScope = this@Canvas
+                    paint(viewModel.plane)
+                }
+            }
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(8.dp)
+                    .onPointerEvent(PointerEventType.Press) {
+                        viewModel.showSelection = true
+                        viewModel.addSelectionPoint(it.changes.first().position)
+                    }
+                    .onPointerEvent(PointerEventType.Release) {
+                        viewModel.showSelection = false
+                        viewModel.clearSelection()
+                    }
+                    .onPointerEvent(PointerEventType.Move) {
+                        if (viewModel.showSelection) {
+                            viewModel.addSelectionPoint(it.changes.first().position)
+                        }
+                    }
+                    .clipToBounds()
+            ) {
+                if (viewModel.showSelection && viewModel.selectionRect.isDefined) {
+                    this.drawRect(
+                        Color.Blue,
+                        viewModel.selectionRect.topLeft!!,
+                        viewModel.selectionRect.size!!,
+                        0.4f,
+                    )
+                }
             }
         }
     }
