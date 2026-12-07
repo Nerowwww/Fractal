@@ -78,45 +78,46 @@ fun App(
                     }
                 }
 
-            }
-            Canvas(
-                Modifier
-                    .fillMaxSize()
-                    .padding(8.dp)
-                    .background(Color.White)
-                    .onSizeChanged { viewModel.onCanvasSizeChange(it) }
-            ) {
-                with(painter) {
-                    drawScope = this@Canvas
-                    paint(viewModel.plane)
+
+                Canvas(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(8.dp)
+                        .background(Color.White)
+                        .onSizeChanged { viewModel.onCanvasSizeChange(it) }
+                ) {
+                    with(painter) {
+                        drawScope = this@Canvas
+                        paint(viewModel.plane)
+                    }
                 }
-            }
-            Canvas(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(8.dp)
-                    .onPointerEvent(PointerEventType.Press) {
-                        viewModel.showSelection = true
-                        viewModel.addSelectionPoint(it.changes.first().position)
-                    }
-                    .onPointerEvent(PointerEventType.Release) {
-                        viewModel.showSelection = false
-                        viewModel.clearSelection()
-                    }
-                    .onPointerEvent(PointerEventType.Move) {
-                        if (viewModel.showSelection) {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(8.dp)
+                        .onPointerEvent(PointerEventType.Press) {
+                            viewModel.showSelection = true
                             viewModel.addSelectionPoint(it.changes.first().position)
                         }
+                        .onPointerEvent(PointerEventType.Release) {
+                            viewModel.showSelection = false
+                            viewModel.clearSelection()
+                        }
+                        .onPointerEvent(PointerEventType.Move) {
+                            if (viewModel.showSelection) {
+                                viewModel.addSelectionPoint(it.changes.first().position)
+                            }
+                        }
+                        .clipToBounds()
+                ) {
+                    if (viewModel.showSelection && viewModel.selectionRect.isDefined) {
+                        this.drawRect(
+                            Color.Blue,
+                            viewModel.selectionRect.topLeft!!,
+                            viewModel.selectionRect.size!!,
+                            0.4f,
+                        )
                     }
-                    .clipToBounds()
-            ) {
-                if (viewModel.showSelection && viewModel.selectionRect.isDefined) {
-                    this.drawRect(
-                        Color.Blue,
-                        viewModel.selectionRect.topLeft!!,
-                        viewModel.selectionRect.size!!,
-                        0.4f,
-                    )
                 }
             }
         }
