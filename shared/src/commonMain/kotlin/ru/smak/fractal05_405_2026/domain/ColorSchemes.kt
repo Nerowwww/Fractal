@@ -2,7 +2,7 @@ package ru.smak.fractal05_405_2026.domain
 
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.pow
+
 
 object ColorSchemes {
     // 1. Оригинальная схема, по умолчанию
