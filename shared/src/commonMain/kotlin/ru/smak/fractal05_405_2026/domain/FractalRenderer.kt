@@ -8,6 +8,7 @@ import kotlin.math.sin
 
 class FractalRenderer(
     private val fractal: AlgebraicFractal,
+    private val colorScheme: (Float) -> Int, // Принимаем цветовую схему
 ) {
     fun render(plane: Plane): IntArray {
         val width = plane.width
@@ -27,7 +28,7 @@ class FractalRenderer(
                     for (x in 0..<width){
                         val xC = Converter.xScrToCrt(x.toFloat(), plane)
                         val value = fractal.isInSet(Complex(xC, yC))
-                        pixels[y * width + x] = colorFor(value)
+                        pixels[y * width + x] = colorScheme(value) // используем colorScheme
                     }
                 }
             }
@@ -35,16 +36,4 @@ class FractalRenderer(
         return pixels
     }
 
-    private fun colorFor(value: Float): Int {
-        if (value == 1f) return 0xFF000000.toInt()
-
-        fun channel(v: Float): Int = (v.coerceIn(0f, 1f) * 255f).toInt()
-
-        val r = channel((cos(12f * value) + 1f) / 2f)
-        val g = channel((sin(17f * value) * cos(18f * (1f - value)) + 1f) / 2f)
-        val cosValue = cos(11f * value)
-        val b = channel(cosValue * cosValue)
-
-        return 0xFF shl 24 or (r shl 16) or (g shl 8) or b
-    }
 }
