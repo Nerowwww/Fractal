@@ -1,6 +1,6 @@
 package ru.smak.fractal05_405_2026.domain
 
-class FractalFormulas {
+object FractalFormulas {
     // Классический
     val Square: (Complex, Complex) -> Complex = { z, c -> (z * z) + c }
 
