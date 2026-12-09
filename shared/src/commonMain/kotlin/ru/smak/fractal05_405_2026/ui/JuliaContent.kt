@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
+import ru.smak.fractal05_405_2026.domain.RenderConfig
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.JuliaViewModel
 
@@ -31,7 +32,7 @@ fun JuliaContent(
             ) {
                 with(painter) {
                     drawScope = this@Canvas
-                    paint(viewModel.plane, viewModel.nMax)
+                    paint(viewModel.plane, config = RenderConfig(nMax = viewModel.nMax))
                 }
             }
             Text(
