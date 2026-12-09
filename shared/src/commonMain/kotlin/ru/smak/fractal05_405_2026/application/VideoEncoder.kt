@@ -1,0 +1,12 @@
+package ru.smak.fractal05_405_2026.application
+
+import java.awt.image.BufferedImage
+import java.io.File
+
+interface VideoEncoder {
+    fun encode(
+        frames: Sequence<BufferedImage>,
+        fps: Int,
+        outputFile: File
+    )
+}

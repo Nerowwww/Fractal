@@ -1,6 +1,7 @@
 package ru.smak.fractal05_405_2026
 
 import androidx.compose.runtime.remember
+import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
@@ -11,16 +12,28 @@ import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 
 fun main() = application {
+    val nMax = 200
+    val viewModel = remember { MainViewModel(nMax) }
+
     Window(
         onCloseRequest = ::exitApplication,
-        title = "Fractal05-405-2026",
+        title = "Fractal05-405-2026 | N_max = ${viewModel.currentNMax}",
     ) {
-        val nMax = 200
         val rSquared = 4.0
         val fractal: AlgebraicFractal = remember { Mandelbrot(nMax, rSquared) }
         val renderer = remember { FractalRenderer(fractal) }
         val painter = remember { ComposableFractalPainter(renderer) }
-        val viewModel = remember { MainViewModel() }
+
+        MenuBar {
+            Menu("Фрактал") {
+                CheckboxItem(
+                    text = "Динамическое число итераций",
+                    checked = viewModel.isDynamicIterationsEnabled,
+                    onCheckedChange = { viewModel.setDynamicIterations(it) },
+                )
+            }
+        }
+
         App(viewModel, painter)
     }
 }
