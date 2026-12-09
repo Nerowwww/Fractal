@@ -1,6 +1,5 @@
 package ru.smak.fractal05_405_2026.domain
 
-import org.jetbrains.skia.TextBlob
 import ru.smak.fractal05_405_2026.application.Converter
 import kotlin.concurrent.thread
 import kotlin.math.cos
@@ -9,7 +8,7 @@ import kotlin.math.sin
 class FractalRenderer(
     private val fractal: AlgebraicFractal,
 ) {
-    fun render(plane: Plane): IntArray {
+    fun render(plane: Plane, nMax: Int? = null): IntArray {
         val width = plane.width
         val height = plane.height
 
@@ -20,13 +19,18 @@ class FractalRenderer(
             Runtime.getRuntime().availableProcessors().coerceAtLeast(1),
             height
         )
-        (0..<threadCount).map{ t ->
+        (0..<threadCount).map { t ->
             thread {
-                for (y in t ..< height step threadCount) {
+                for (y in t..<height step threadCount) {
                     val yC = Converter.yScrToCrt(y.toFloat(), plane)
-                    for (x in 0..<width){
+                    for (x in 0..<width) {
                         val xC = Converter.xScrToCrt(x.toFloat(), plane)
-                        val value = fractal.isInSet(Complex(xC, yC))
+                        val point = Complex(xC, yC)
+                        val value = if (nMax != null) {
+                            fractal.isInSet(point, nMax)
+                        } else {
+                            fractal.isInSet(point)
+                        }
                         pixels[y * width + x] = colorFor(value)
                     }
                 }

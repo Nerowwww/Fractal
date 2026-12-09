@@ -12,15 +12,19 @@ import ru.smak.fractal05_405_2026.domain.Plane
 
 class ComposableFractalPainter(
     private val renderer: FractalRenderer,
-) : FractalPainter{
+) : FractalPainter {
 
     var drawScope: DrawScope? = null
 
     override fun paint(plane: Plane) {
+        paint(plane, null)
+    }
+
+    override fun paint(plane: Plane, nMax: Int?) {
         val scope = drawScope ?: return
         if (plane.width <= 0 || plane.height <= 0) return
 
-        val pixels = renderer.render(plane)
+        val pixels = renderer.render(plane, nMax)
 
         scope.drawImage(pixels.toImageBitmap(plane.width, plane.height))
     }
@@ -33,10 +37,8 @@ class ComposableFractalPainter(
             bytes[i * 4 + 1] = (c shr 8 and 0xFF).toByte()
             bytes[i * 4 + 2] = (c shr 16 and 0xFF).toByte()
             bytes[i * 4 + 3] = (c shr 24 and 0xFF).toByte()
-
         }
         val info = ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.OPAQUE)
         return Image.makeRaster(info, bytes, width * 4).toComposeImageBitmap()
     }
-
 }

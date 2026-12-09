@@ -24,29 +24,6 @@ class MainViewModel: ViewModel() {
 
     var selectionRect by mutableStateOf(Rect())
 
-    var dynamicIterations by mutableStateOf(false)
-        private set
-
-    fun onDynamicIterationsChange(enabled: Boolean) {
-        dynamicIterations = enabled
-        // TODO: включить/выключить динамическое изменение nMax
-    }
-
-    fun saveImage(format: String) {
-        // TODO: сохранить фрактал как изображение в формате format
-    }
-
-    fun saveJson() {
-        // TODO: сохранить фрактал в JSON
-    }
-
-    fun undo() {
-        // TODO: отмена действия
-    }
-
-    fun openFractalAnimation() {
-        // TODO: открыть окно экскурсии по фракталу
-    }
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
         plane = plane.copy(width = size.width, height = size.height)
