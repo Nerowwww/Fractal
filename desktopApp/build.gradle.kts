@@ -8,7 +8,8 @@ plugins {
 
 dependencies {
     implementation(project(":shared"))
-
+    implementation("org.jcodec:jcodec:0.2.5")
+    implementation("org.jcodec:jcodec-javase:0.2.5") // для работы с BufferedImage
     implementation(compose.desktop.currentOs)
     implementation(libs.kotlinx.coroutinesSwing)
 
