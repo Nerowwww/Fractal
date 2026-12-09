@@ -21,9 +21,10 @@ object ColorSchemes {
     val Fire: (Float) -> Int = { value ->
         if (value == 1f) 0xFF000000.toInt()
         else {
-            val r = (value * 1.5f * 255).toInt().coerceIn(0, 255)
-            val g = ((value - 0.4f).coerceAtLeast(0f) * 2f * 255).toInt().coerceIn(0, 255)
-            val b = 0
+            fun channel(v: Float): Int = (v.coerceIn(0f, 1f) * 255f).toInt()
+            val r = channel((cos(4f * value) + 1f) / 2f)
+            val g = channel((sin(4f * value) + 1f) / 2f)
+            val b = channel((cos(8f * value) + 1f) / 4f)
             (0xFF shl 24) or (r shl 16) or (g shl 8) or b
         }
     }
@@ -32,9 +33,10 @@ object ColorSchemes {
     val Ocean: (Float) -> Int = { value ->
         if (value == 1f) 0xFF000000.toInt()
         else {
-            val b = (value * 255).toInt().coerceIn(0, 255)
-            val g = (value.pow(1.5f) * 255).toInt().coerceIn(0, 255)
-            val r = (value.pow(4f) * 255).toInt().coerceIn(0, 255)
+            fun channel(v: Float): Int = (v.coerceIn(0f, 1f) * 255f).toInt()
+            val r = channel((cos(5f * value) + 1f) / 6f)
+            val g = channel((sin(6f * value) + 1f) / 2f)
+            val b = channel((cos(4f * value) + 1f) / 2f)
             (0xFF shl 24) or (r shl 16) or (g shl 8) or b
         }
     }

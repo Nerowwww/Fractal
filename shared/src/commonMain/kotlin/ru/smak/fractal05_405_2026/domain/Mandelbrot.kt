@@ -11,7 +11,7 @@ class Mandelbrot(
         for (i in 1..nMax) {
             val nextZ = formula(z, c) // вызываем переданную ф
             z.re = nextZ.re // обнов действ и мнимую части
-            z.im = nextZ.im
+            z.im = nextZ.im // обнов действ и мнимую части
             if (z.modulusSquared >= rSquared) return (i-1).toFloat()/nMax
         }
         return 1f

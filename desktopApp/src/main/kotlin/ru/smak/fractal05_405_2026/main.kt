@@ -19,7 +19,7 @@ fun main() = application {
         val nMax = 200
         val rSquared = 4.0
         val fractal = remember { Mandelbrot(nMax, FractalFormulas.Square, rSquared) } // Пока квадрат
-        val renderer = remember { FractalRenderer(fractal, ColorSchemes.Original) } // Оригинальная раскраска по умолчанию
+        val renderer = remember { FractalRenderer(fractal, ColorSchemes.Original ) } // Оригинальная раскраска по умолчанию
         val painter = remember { ComposableFractalPainter(renderer) }
         val viewModel = remember { MainViewModel() }
         App(viewModel, painter)
