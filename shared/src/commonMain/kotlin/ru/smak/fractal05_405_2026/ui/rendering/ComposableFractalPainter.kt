@@ -9,6 +9,7 @@ import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import ru.smak.fractal05_405_2026.domain.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.Plane
+import ru.smak.fractal05_405_2026.domain.RenderConfig
 
 class ComposableFractalPainter(
     private val renderer: FractalRenderer,
@@ -17,14 +18,14 @@ class ComposableFractalPainter(
     var drawScope: DrawScope? = null
 
     override fun paint(plane: Plane) {
-        paint(plane, null)
+        paint(plane, RenderConfig(nMax = 200))
     }
 
-    override fun paint(plane: Plane, nMax: Int?) {
+    override fun paint(plane: Plane, config : RenderConfig) {
         val scope = drawScope ?: return
         if (plane.width <= 0 || plane.height <= 0) return
 
-        val pixels = renderer.render(plane, nMax)
+        val pixels = renderer.render(plane, config.nMax)
 
         scope.drawImage(pixels.toImageBitmap(plane.width, plane.height))
     }

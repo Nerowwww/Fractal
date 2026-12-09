@@ -23,9 +23,11 @@ fun main() = application {
         onCloseRequest = ::exitApplication,
         title = "Fractal05-405-2026 | N_max = ${viewModel.currentNMax}",
     ) {
-        val fractal: AlgebraicFractal = remember { Mandelbrot(nMax, rSquared) }
-        val renderer = remember { FractalRenderer(fractal) }
-        val painter = remember { ComposableFractalPainter(renderer) }
+        val rSquared = 4.0
+        //val fractal: AlgebraicFractal = remember { Mandelbrot(nMax, rSquared) }
+        val painter = remember(viewModel.currentNMax) {
+            ComposableFractalPainter(FractalRenderer(Mandelbrot(viewModel.currentNMax, rSquared)))
+        }
 
         MenuBar {
             Menu("Фрактал") {
