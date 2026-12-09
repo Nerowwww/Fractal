@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 
 @Composable
 fun FractMenu(
-    dynamicIterations: Boolean,
+    dynamicIterations: Boolean, //показывает есть ли галочка
     onDynamicIterationsChange: (Boolean) -> Unit,
     onSaveImage: (format: String) -> Unit,
     onSaveJson: () -> Unit,
@@ -26,7 +26,7 @@ fun FractMenu(
 ) {
     var menu by remember { mutableStateOf(false) }
     var formatMenu by remember { mutableStateOf(false) }
-    var dinamIteration by remember { mutableStateOf(false) }
+    var dinamIterationMenu by remember { mutableStateOf(false) } //открыто ли меню с итерациями
 
     Box(modifier) {
         TextButton(onClick = { menu = true }) {
@@ -62,7 +62,7 @@ fun FractMenu(
                 text = { Text("Динамические итерации") },
                 onClick = {
                     menu = false
-                    dinamIteration = true
+                    dinamIterationMenu = true
                 },
             )
             DropdownMenuItem(
@@ -90,8 +90,8 @@ fun FractMenu(
         }
 
         DropdownMenu(
-            expanded = dinamIteration,
-            onDismissRequest = { dinamIteration = false },
+            expanded = dinamIterationMenu,
+            onDismissRequest = { dinamIterationMenu = false },
         ) {
             DropdownMenuItem(
                 text = { Text("ВКЛ") },

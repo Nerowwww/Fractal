@@ -48,12 +48,12 @@ fun App(
         var dinamicOn by remember { mutableStateOf(false) }
         Column(Modifier.fillMaxSize()) {
             FractMenu(
-                dynamicIterations = dinamicOn,
-                onDynamicIterationsChange = { dinamicOn = it },
-                onSaveImage = { format -> /* TODO: сохранить в формате format */ },
-                onSaveJson = { /* TODO: сохранить в JSON */ },
-                onUndo = { /* TODO: viewModel.undo() */ },
-                onFractalAnimation = { /* TODO: открыть окно экскурсии */ },
+                dynamicIterations = viewModel.dynamicIterations,
+                onDynamicIterationsChange = viewModel::onDynamicIterationsChange,
+                onSaveImage = viewModel::saveImage,
+                onSaveJson = viewModel::saveJson,
+                onUndo = viewModel::undo,
+                onFractalAnimation = viewModel::openFractalAnimation,
             )
 
 
