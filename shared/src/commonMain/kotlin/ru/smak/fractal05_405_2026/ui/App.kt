@@ -45,11 +45,11 @@ fun App(
 ) {
     MaterialTheme {
 
-        var dinamicOn by remember { mutableStateOf(false) }
+//        var dinamicOn by remember { mutableStateOf(false) }
         Column(Modifier.fillMaxSize()) {
             FractMenu(
-                dynamicIterations = viewModel.dynamicIterations,
-                onDynamicIterationsChange = viewModel::onDynamicIterationsChange,
+                dynamicIterations = viewModel.isDynamicIterationsEnabled,
+                onDynamicIterationsChange = viewModel::setDynamicIterations,
                 onSaveImage = viewModel::saveImage,
                 onSaveJson = viewModel::saveJson,
                 onUndo = viewModel::undo,

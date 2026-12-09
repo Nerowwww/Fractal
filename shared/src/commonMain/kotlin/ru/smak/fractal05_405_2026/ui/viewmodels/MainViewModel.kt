@@ -27,6 +27,13 @@ class MainViewModel(
         initialXLength = 3.0,
         initialYLength = 2.0,
     )
+    fun setDynamicIterations(enabled: Boolean) {
+        isDynamicIterationsEnabled = enabled
+    }
+
+    fun toggleDynamicIterations() {
+        isDynamicIterationsEnabled = !isDynamicIterationsEnabled
+    }
 
     var isDynamicIterationsEnabled by mutableStateOf(true)
         private set
@@ -43,13 +50,13 @@ class MainViewModel(
 
     var selectionRect by mutableStateOf(Rect())
 
-    var dynamicIterations by mutableStateOf(false)
-        private set
-
-    fun onDynamicIterationsChange(enabled: Boolean) {
-        dynamicIterations = enabled
-        // TODO: включить/выключить динамическое изменение nMax
-    }
+//    var dynamicIterations by mutableStateOf(false)
+//        private set
+//
+//    fun onDynamicIterationsChange(enabled: Boolean) {
+//        dynamicIterations = enabled
+//        // TODO: включить/выключить динамическое изменение nMax
+//    }
 
     fun saveImage(format: String) {
         // TODO: сохранить фрактал как изображение в формате format

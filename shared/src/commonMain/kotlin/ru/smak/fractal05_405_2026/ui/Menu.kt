@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.MenuBar
 
 @Composable
 fun FractMenu(
@@ -65,6 +66,7 @@ fun FractMenu(
                     dinamIterationMenu = true
                 },
             )
+
             DropdownMenuItem(
                 text = { Text("Экскурсия по фракталу") },
                 onClick = {
