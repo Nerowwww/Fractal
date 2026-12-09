@@ -44,91 +44,20 @@ fun App(
     painter: ComposableFractalPainter,
 ) {
     MaterialTheme {
-        var menu by remember { mutableStateOf(false) }
-        var formatMenu by remember { mutableStateOf(false) }
-        var dinamIteration by remember { mutableStateOf(false) }
+
         var dinamicOn by remember { mutableStateOf(false) }
-
         Column(Modifier.fillMaxSize()) {
-            Box {
-                TextButton(onClick = { menu = true }) {
-                    Text("⋮", style = MaterialTheme.typography.headlineSmall)
+            FractMenu(
+                dynamicIterations = viewModel.dynamicIterations,
+                onDynamicIterationsChange = viewModel::onDynamicIterationsChange,
+                onSaveImage = viewModel::saveImage,
+                onSaveJson = viewModel::saveJson,
+                onUndo = viewModel::undo,
+                onFractalAnimation = viewModel::openFractalAnimation,
+            )
 
-                }
-                DropdownMenu(
-                    expanded = menu,
-                    onDismissRequest = { menu = false },
-//                    modifier = Modifier.width(150.dp)
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("Сохранить как изображение") },
-                        onClick = {
-                            menu = false
-                            formatMenu = true
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Сохранить как JSON") },
-                        onClick = {
-                            menu = false
-                            // TODO: сохранить фрактал в JSON
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Отменить") },
-                        onClick = {
-                            menu = false
-                            // TODO: действие назад/отмена  // вызов будет через viewModel? т.е. viewModel.undo()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Динамические итерации") },
-                        onClick = {
-                            menu = false
-                            dinamIteration = true
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Экскурсия по фракталу") },
-                        onClick = {
-                            menu = false
-                            // TODO: вызов окна с сохранением файла для анимации
-                        },
-                    )
-                }
-                DropdownMenu(
-                    expanded = formatMenu,
-                    onDismissRequest = { formatMenu = false },
-                ) {
-                    listOf("png", "jpg", "bmp").forEach { format ->
-                        DropdownMenuItem(
-                            text = { Text(format.uppercase()) },
-                            onClick = {
-                                formatMenu = false
-                                // TODO: сохранить фрактал в формате format
-                            },
-                        )
-                    }
-                }
-                DropdownMenu(
-                    expanded = dinamIteration,
-                    onDismissRequest = { dinamIteration = false },
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("ВКЛ") },
-                        leadingIcon = {
-                            Checkbox(
-                                checked = dinamicOn,
-                                onCheckedChange = null,
-                            )
-                        },
-                        onClick = {
-                            dinamicOn =! dinamicOn
-                            // TODO: динам изменение nmax
-                        },
-                    )
-                }
-            }
+
+
             Box(Modifier.fillMaxSize()) {
 
 
@@ -176,3 +105,4 @@ fun App(
         }
     }
 }
+
