@@ -7,28 +7,33 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModel
 import ru.smak.fractal05_405_2026.application.Converter
+import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
 import ru.smak.fractal05_405_2026.domain.DynamicIterationsCalculator
 import ru.smak.fractal05_405_2026.domain.Plane
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
-
+import kotlin.collections.copy
 class MainViewModel(
-    baseNMax: Int = 200,
-) : ViewModel() {
-    var plane: Plane by mutableStateOf(
-        Plane(
-            -2.0,
-            1.0,
-            -1.0,
-            1.0
-        )
-    )
-
+        baseNMax: Int = 200,
+    ): ViewModel() {
+    var plane: Plane by mutableStateOf(Plane(
+        -2.0,
+        1.0,
+        -1.0,
+        1.0
+    ))
     private val iterationsCalculator = DynamicIterationsCalculator(
         baseNMax = baseNMax,
         maxNMax = 4000,
         initialXLength = 3.0,
         initialYLength = 2.0,
     )
+    fun setDynamicIterations(enabled: Boolean) {
+        isDynamicIterationsEnabled = enabled
+    }
+
+    fun toggleDynamicIterations() {
+        isDynamicIterationsEnabled = !isDynamicIterationsEnabled
+    }
 
     var isDynamicIterationsEnabled by mutableStateOf(true)
         private set
@@ -40,46 +45,34 @@ class MainViewModel(
             iterationsCalculator.baseNMax
         }
 
+
     var showSelection by mutableStateOf(false)
 
     var selectionRect by mutableStateOf(Rect())
 
-    private var panLastPoint: Offset? = null
+//    var dynamicIterations by mutableStateOf(false)
+//        private set
+//
+//    fun onDynamicIterationsChange(enabled: Boolean) {
+//        dynamicIterations = enabled
+//        // TODO: включить/выключить динамическое изменение nMax
+//    }
 
-    fun startPan(point: Offset) {
-        panLastPoint = point
+    fun saveImage(format: String) {
+        // TODO: сохранить фрактал как изображение в формате format
     }
 
-    fun endPan() {
-        panLastPoint = null
+    fun saveJson() {
+        // TODO: сохранить фрактал в JSON
     }
 
-    fun pan(point: Offset) {
-        val last = panLastPoint ?: return
-        val dxScr = point.x - last.x
-        val dyScr = point.y - last.y
-        panLastPoint = point
-
-        // тянем изображение вправо (dxScr > 0) -> окно уезжает влево по x
-        val dxCrt = -(dxScr / plane.xDen)
-        val dyCrt =  (dyScr / plane.yDen)
-
-        plane = plane.copy(
-            xMin = plane.xMin + dxCrt,
-            xMax = plane.xMax + dxCrt,
-            yMin = plane.yMin + dyCrt,
-            yMax = plane.yMax + dyCrt,
-        )
+    fun undo() {
+        // TODO: отмена действия
     }
 
-    fun setDynamicIterations(enabled: Boolean) {
-        isDynamicIterationsEnabled = enabled
+    fun openFractalAnimation() {
+        // TODO: открыть окно экскурсии по фракталу
     }
-
-    fun toggleDynamicIterations() {
-        isDynamicIterationsEnabled = !isDynamicIterationsEnabled
-    }
-
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
         plane = plane.copy(width = size.width, height = size.height)
