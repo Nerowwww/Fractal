@@ -23,9 +23,6 @@ fun main() = application {
         val fractal: AlgebraicFractal = remember { Mandelbrot(nMax, rSquared) }
         val renderer = remember { FractalRenderer(fractal) }
         val painter = remember { ComposableFractalPainter(renderer) }
-
-
-
         App(viewModel, painter)
     }
 }
