@@ -23,6 +23,17 @@ fun main() = application {
         val fractal: AlgebraicFractal = remember { Mandelbrot(nMax, rSquared) }
         val renderer = remember { FractalRenderer(fractal) }
         val painter = remember { ComposableFractalPainter(renderer) }
+
+        MenuBar {
+            Menu("Фрактал") {
+                CheckboxItem(
+                    text = "Динамическое число итераций",
+                    checked = viewModel.isDynamicIterationsEnabled,
+                    onCheckedChange = { viewModel.setDynamicIterations(it) },
+                )
+            }
+        }
+
         App(viewModel, painter)
     }
 }

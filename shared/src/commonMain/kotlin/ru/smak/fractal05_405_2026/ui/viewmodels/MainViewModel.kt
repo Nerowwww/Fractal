@@ -7,20 +7,22 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModel
 import ru.smak.fractal05_405_2026.application.Converter
-import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
 import ru.smak.fractal05_405_2026.domain.DynamicIterationsCalculator
 import ru.smak.fractal05_405_2026.domain.Plane
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
-import kotlin.collections.copy
+
 class MainViewModel(
-        baseNMax: Int = 200,
-    ): ViewModel() {
-    var plane: Plane by mutableStateOf(Plane(
-        -2.0,
-        1.0,
-        -1.0,
-        1.0
-    ))
+    baseNMax: Int = 200,
+) : ViewModel() {
+    var plane: Plane by mutableStateOf(
+        Plane(
+            -2.0,
+            1.0,
+            -1.0,
+            1.0
+        )
+    )
+
     private val iterationsCalculator = DynamicIterationsCalculator(
         baseNMax = baseNMax,
         maxNMax = 4000,
@@ -45,18 +47,11 @@ class MainViewModel(
             iterationsCalculator.baseNMax
         }
 
-
     var showSelection by mutableStateOf(false)
 
     var selectionRect by mutableStateOf(Rect())
 
-//    var dynamicIterations by mutableStateOf(false)
-//        private set
-//
-//    fun onDynamicIterationsChange(enabled: Boolean) {
-//        dynamicIterations = enabled
-//        // TODO: включить/выключить динамическое изменение nMax
-//    }
+    private var panLastPoint: Offset? = null
 
     fun saveImage(format: String) {
         // TODO: сохранить фрактал как изображение в формате format
@@ -73,6 +68,11 @@ class MainViewModel(
     fun openFractalAnimation() {
         // TODO: открыть окно экскурсии по фракталу
     }
+
+    fun toggleDynamicIterations() {
+        isDynamicIterationsEnabled = !isDynamicIterationsEnabled
+    }
+
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
         plane = plane.copy(width = size.width, height = size.height)
