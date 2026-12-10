@@ -11,6 +11,8 @@ import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
 import ru.smak.fractal05_405_2026.domain.Plane
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
 import kotlin.collections.copy
+import ru.smak.fractal05_405_2026.domain.FractalType
+import ru.smak.fractal05_405_2026.domain.ColorSchemeType
 
 class MainViewModel: ViewModel() {
     var plane: Plane by mutableStateOf(Plane(
@@ -23,6 +25,9 @@ class MainViewModel: ViewModel() {
     var showSelection by mutableStateOf(false)
 
     var selectionRect by mutableStateOf(Rect())
+
+    var currentFormulaType by mutableStateOf(FractalType.SQUARE)
+    var currentColorType by mutableStateOf(ColorSchemeType.ORIGINAL)
 
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
