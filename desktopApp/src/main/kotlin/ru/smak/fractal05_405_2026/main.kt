@@ -21,9 +21,15 @@ fun main() = application {
         title = "Fractal05-405-2026 | N_max = ${viewModel.currentNMax}",
     ) {
         val rSquared = 4.0
-        val fractal = remember { Mandelbrot(nMax, FractalFormulas.Square, rSquared) } // Пока квадрат
-        val renderer = remember { FractalRenderer(fractal, ColorSchemes.Original ) } // Оригинальная раскраска по умолчанию
-        val painter = remember { ComposableFractalPainter(renderer) }
+        val viewModel = remember { MainViewModel() }
+        val fractal = remember(viewModel.currentFormulaType) {
+            Mandelbrot(nMax, viewModel.currentFormulaType.formula)
+        }
+
+        val renderer = remember(fractal, viewModel.currentColorType) {
+            FractalRenderer(fractal, viewModel.currentColorType.colorFunction)
+        }
+        val painter = remember(renderer) { ComposableFractalPainter(renderer) }
 
         MenuBar {
             Menu("Фрактал") {
