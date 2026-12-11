@@ -20,11 +20,25 @@ fun main() = application {
         title = "Fractal05-405-2026 | N_max = ${viewModel.currentNMax}",
     ) {
         val rSquared = 4.0
-        val fractal: AlgebraicFractal = remember { Mandelbrot(nMax, rSquared) }
-        val renderer = remember { FractalRenderer(fractal) }
-        val painter = remember { ComposableFractalPainter(renderer) }
+        //val fractal: AlgebraicFractal = remember { Mandelbrot(nMax, rSquared) }
+        val renderer = FractalRenderer(Mandelbrot(viewModel.currentNMax, rSquared))
+        val painter = remember(viewModel.currentNMax) {
+            ComposableFractalPainter(renderer)
+        }
 
         MenuBar {
+            Menu("Файл") {
+                SaveFractalItem(
+                    parent = null,
+                    getPlane = { viewModel.plane },
+                    renderer = renderer,
+                    getNMax = { viewModel.currentNMax },
+                    getIterations = { viewModel.currentNMax },
+                    getColorScheme = { null },
+                    getFractalFunction = { null },
+                )
+            }
+
             Menu("Фрактал") {
                 CheckboxItem(
                     text = "Динамическое число итераций",
@@ -32,6 +46,7 @@ fun main() = application {
                     onCheckedChange = { viewModel.setDynamicIterations(it) },
                 )
             }
+
         }
 
         App(viewModel, painter)
