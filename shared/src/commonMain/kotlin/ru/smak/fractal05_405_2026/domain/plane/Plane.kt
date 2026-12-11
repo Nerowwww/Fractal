@@ -12,4 +12,43 @@ data class Plane(
         get() = width / (xMax-xMin)
     val yDen : Double
         get() = height / (yMax-yMin)
+
+    fun recomputePlane(newWidth: Int, newHeight: Int): Plane {
+        if (newWidth <= 0 || newHeight <= 0) return copy(width = newWidth, height = newHeight)
+
+        val targetRatio = newWidth.toDouble() / newHeight.toDouble()
+        val baseW = xMax - xMin
+        val baseH = yMax - yMin
+        val baseRatio = baseW / baseH
+
+        val nxMin: Double
+        val nxMax: Double
+        val nyMin: Double
+        val nyMax: Double
+
+        if (baseRatio > targetRatio) {
+            val newH = baseW / targetRatio
+            val extra = (newH - baseH) / 2.0
+            nxMin = xMin
+            nxMax = xMax
+            nyMin = yMin - extra
+            nyMax = yMax + extra
+        } else {
+            val newW = baseH * targetRatio
+            val extra = (newW - baseW) / 2.0
+            nxMin = xMin - extra
+            nxMax = xMax + extra
+            nyMin = yMin
+            nyMax = yMax
+        }
+
+        return copy(
+            xMin = nxMin,
+            xMax = nxMax,
+            yMin = nyMin,
+            yMax = nyMax,
+            width = newWidth,
+            height = newHeight,
+        )
+    }
 }

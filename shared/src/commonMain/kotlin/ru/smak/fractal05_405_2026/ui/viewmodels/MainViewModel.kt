@@ -18,6 +18,11 @@ import ru.smak.fractal05_405_2026.ui.rendering.Rect
 class MainViewModel(
     baseNMax: Int = 200,
 ) : ViewModel() {
+    private var basePlane: Plane = Plane(
+        -2.0,
+        1.0,
+        -1.0,
+        1.0
     private val undoHistory = mutableListOf<Plane>()
     private var actionStartPlane: Plane? = null
 
@@ -32,6 +37,7 @@ class MainViewModel(
             1.0
         )
     )
+    var plane: Plane by mutableStateOf(basePlane.copy())
 
     val currentRenderConfig: RenderConfig
         get() = RenderConfig(currentNMax, rSquared, currentFormulaType, currentColorType)
@@ -108,6 +114,10 @@ class MainViewModel(
         canUndo = undoHistory.isNotEmpty()
     }
 
+    private fun updatePlane() {
+        plane = basePlane.recomputePlane(plane.width, plane.height)
+    }
+
     fun startPan(point: Offset) {
         beginUserAction()
         panLastPoint = point
@@ -130,12 +140,13 @@ class MainViewModel(
         val dxCrt = -(dxScr / plane.xDen)
         val dyCrt =  (dyScr / plane.yDen)
 
-        plane = plane.copy(
-            xMin = plane.xMin + dxCrt,
-            xMax = plane.xMax + dxCrt,
-            yMin = plane.yMin + dyCrt,
-            yMax = plane.yMax + dyCrt,
+        basePlane = basePlane.copy(
+            xMin = basePlane.xMin + dxCrt,
+            xMax = basePlane.xMax + dxCrt,
+            yMin = basePlane.yMin + dyCrt,
+            yMax = basePlane.yMax + dyCrt,
         )
+        updatePlane()
     }
 
     fun setDynamicIterations(enabled: Boolean) {
@@ -150,6 +161,7 @@ class MainViewModel(
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
         plane = plane.copy(width = size.width, height = size.height)
+        updatePlane()
     }
 
     fun addSelectionPoint(point: Offset) {
@@ -184,6 +196,12 @@ class MainViewModel(
             val xMax = Converter.xScrToCrt(selectionRect.bottomRight!!.x, plane)
             val yMin = Converter.yScrToCrt(selectionRect.bottomRight!!.y, plane)
 
+            basePlane = basePlane.copy(
+                xMin = xMin,
+                xMax = xMax,
+                yMin = yMin,
+                yMax = yMax)
+            updatePlane()
             if (xMin != xMax && yMin != yMax) {
                 plane = plane.copy(xMin, xMax, yMin, yMax)
             }
