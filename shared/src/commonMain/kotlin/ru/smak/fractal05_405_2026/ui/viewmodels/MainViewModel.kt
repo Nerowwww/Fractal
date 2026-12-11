@@ -21,6 +21,9 @@ class MainViewModel(
         -1.0,
         1.0
     ))
+
+    val currentRenderConfig: RenderConfig
+        get() = RenderConfig(nMax = currentNMax)
     private val iterationsCalculator = DynamicIterationsCalculator(
         baseNMax = baseNMax,
         maxNMax = 4000,

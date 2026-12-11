@@ -61,6 +61,18 @@ fun App(
             Box(Modifier.fillMaxSize()) {
 
 
+//                Canvas(
+//                    Modifier
+//                        .fillMaxSize()
+//                        .padding(8.dp)
+//                        .background(Color.White)
+//                        .onSizeChanged { viewModel.onCanvasSizeChange(it) }
+//                ) {
+//                    with(painter) {
+//                        drawScope = this@Canvas
+//                        paint(viewModel.plane)
+//                    }
+//                }
                 Canvas(
                     Modifier
                         .fillMaxSize()
@@ -70,7 +82,7 @@ fun App(
                 ) {
                     with(painter) {
                         drawScope = this@Canvas
-                        paint(viewModel.plane)
+                        paint(viewModel.plane, viewModel.currentRenderConfig)
                     }
                 }
                 Canvas(
