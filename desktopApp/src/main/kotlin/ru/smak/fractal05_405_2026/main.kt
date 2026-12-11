@@ -1,6 +1,8 @@
 package ru.smak.fractal05_405_2026
 
 import androidx.compose.runtime.remember
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -44,6 +46,15 @@ fun main() = application {
                     text = "Динамическое число итераций",
                     checked = viewModel.isDynamicIterationsEnabled,
                     onCheckedChange = { viewModel.setDynamicIterations(it) },
+                )
+            }
+
+            Menu("Правка") {
+                Item(
+                    text = "Отменить действие",
+                    onClick = { viewModel.undo() },
+                    shortcut = KeyShortcut(Key.Z, ctrl = true),
+                    enabled = viewModel.canUndo,
                 )
             }
 
