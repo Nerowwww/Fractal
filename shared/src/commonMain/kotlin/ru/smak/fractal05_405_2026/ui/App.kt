@@ -54,7 +54,7 @@ fun App(
                         viewModel.startPan(pos)
                     } else if (event.buttons.isPrimaryPressed) {
                         viewModel.showSelection = true
-                        viewModel.addSelectionPoint(pos)
+                        viewModel.startSelection(pos)
                     }
                 }
                 .onPointerEvent(PointerEventType.Move) { event ->
@@ -70,7 +70,7 @@ fun App(
                     }
                     if (viewModel.showSelection && !event.buttons.isPrimaryPressed) {
                         viewModel.showSelection = false
-                        viewModel.clearSelection()
+                        viewModel.finishSelection()
                     }
                 }
                 .onPointerEvent(PointerEventType.Exit) {
