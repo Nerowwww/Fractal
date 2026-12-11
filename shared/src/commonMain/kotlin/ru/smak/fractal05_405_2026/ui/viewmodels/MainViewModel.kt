@@ -14,8 +14,7 @@ import ru.smak.fractal05_405_2026.domain.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.RenderConfig
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
 import kotlin.collections.copy
-import ru.smak.fractal05_405_2026.domain.FractalType
-import ru.smak.fractal05_405_2026.domain.ColorSchemeType
+
 
 class MainViewModel(
     baseNMax: Int = 200,
@@ -38,8 +37,7 @@ class MainViewModel(
     val currentRenderConfig: RenderConfig
         get() = RenderConfig(currentNMax, rSquared, currentFormulaType, currentColorType)
 
-    var currentFormulaType by mutableStateOf(FractalType.SQUARE)
-    var currentColorType by mutableStateOf(ColorSchemeType.ORIGINAL)
+
     var rSquared by mutableStateOf(4.0)
         private set
 

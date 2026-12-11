@@ -1,23 +1,18 @@
-package ru.smak.fractal05_405_2026.files
+package ru.smak.fractal05_405_2026.application
 
-import java.io.File
-import java.util.Properties
 import ru.smak.fractal05_405_2026.domain.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.FractalType
 import ru.smak.fractal05_405_2026.domain.Plane
 import ru.smak.fractal05_405_2026.domain.RenderConfig
+import java.io.File
+import java.util.Properties
 
-// Записываем параметры и идентификаторы формулы/цветов, а не функции-лямбды.
-data class FractalDocument(
-    val plane: Plane,
-    val config: RenderConfig,
-    val baseNMax: Int = config.nMax,
-    val dynamicIterations: Boolean = false,
-)
+// Теперь это actual для того expect, что мы создали выше
+actual object FractalFile {
 
-object FractalFile {
-    fun save(file: File, document: FractalDocument) {
+    actual fun save(filePath: String, document: FractalDocument) {
         validate(document)
+        val file = File(filePath) // Создаем File здесь
         val config = document.config
         val properties = Properties().apply {
             setProperty("format", "mandelbrot-frac")
@@ -36,7 +31,8 @@ object FractalFile {
         file.outputStream().use { properties.store(it, "Fractal settings") }
     }
 
-    fun load(file: File): FractalDocument {
+    actual fun load(filePath: String): FractalDocument {
+        val file = File(filePath) // Создаем File здесь
         require(file.length() <= 65536) { "Файл слишком большой." }
         val properties = Properties().apply { file.inputStream().use { load(it) } }
         require(properties.getProperty("format") == "mandelbrot-frac") { "Это не файл фрактала." }
@@ -71,8 +67,8 @@ object FractalFile {
     private fun validate(document: FractalDocument) {
         val p = document.plane
         require(listOf(p.xMin, p.xMax, p.yMin, p.yMax).all { it.isFinite() } &&
-            p.xMin < p.xMax && p.yMin < p.yMax &&
-            (p.xMax - p.xMin).isFinite() && (p.yMax - p.yMin).isFinite()) {
+                p.xMin < p.xMax && p.yMin < p.yMax &&
+                (p.xMax - p.xMin).isFinite() && (p.yMax - p.yMin).isFinite()) {
             "Некорректные границы фрактала."
         }
         require(document.config.nMax in 1..1_000_000 && document.baseNMax in 1..1_000_000) {

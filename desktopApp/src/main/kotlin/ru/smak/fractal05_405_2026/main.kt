@@ -6,14 +6,15 @@ import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import ru.smak.fractal05_405_2026.application.SaveFractalItem
 import ru.smak.fractal05_405_2026.domain.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.FractalType
-import ru.smak.fractal05_405_2026.domain.ColorSchemes
-import ru.smak.fractal05_405_2026.domain.FractalFormulas
 import ru.smak.fractal05_405_2026.domain.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.Mandelbrot
 import ru.smak.fractal05_405_2026.ui.App
+import ru.smak.fractal05_405_2026.ui.SwingFractalFileDialogs
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
+import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 
 fun main() = application {
