@@ -21,8 +21,9 @@ fun main() = application {
     ) {
         val rSquared = 4.0
         //val fractal: AlgebraicFractal = remember { Mandelbrot(nMax, rSquared) }
+        val renderer = FractalRenderer(Mandelbrot(viewModel.currentNMax, rSquared))
         val painter = remember(viewModel.currentNMax) {
-            ComposableFractalPainter(FractalRenderer(Mandelbrot(viewModel.currentNMax, rSquared)))
+            ComposableFractalPainter(renderer)
         }
 
         MenuBar {
