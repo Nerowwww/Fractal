@@ -22,21 +22,13 @@ class MainViewModel(
         -2.0,
         1.0,
         -1.0,
-        1.0
+        1.0)
     private val undoHistory = mutableListOf<Plane>()
     private var actionStartPlane: Plane? = null
 
     var canUndo by mutableStateOf(false)
         private set
 
-    var plane: Plane by mutableStateOf(
-        Plane(
-            -2.0,
-            1.0,
-            -1.0,
-            1.0
-        )
-    )
     var plane: Plane by mutableStateOf(basePlane.copy())
 
     val currentRenderConfig: RenderConfig
@@ -180,9 +172,12 @@ class MainViewModel(
             val yMax = Converter.yScrToCrt(selectionRect.topLeft!!.y, plane)
             val xMax = Converter.xScrToCrt(selectionRect.bottomRight!!.x, plane)
             val yMin = Converter.yScrToCrt(selectionRect.bottomRight!!.y, plane)
-            if (xMin != xMax && yMin != yMax) {
-                plane = plane.copy(xMin, xMax, yMin, yMax)
-            }
+            basePlane = basePlane.copy(
+                xMin = xMin,
+                xMax = xMax,
+                yMin = yMin,
+                yMax = yMax)
+            updatePlane()
         }
         selectionRect = selectionRect.clear()
         finishUserAction()
@@ -202,9 +197,9 @@ class MainViewModel(
                 yMin = yMin,
                 yMax = yMax)
             updatePlane()
-            if (xMin != xMax && yMin != yMax) {
-                plane = plane.copy(xMin, xMax, yMin, yMax)
-            }
+//            if (xMin != xMax && yMin != yMax) {
+//                plane = plane.copy(xMin, xMax, yMin, yMax)
+//            }
 
         }
 
