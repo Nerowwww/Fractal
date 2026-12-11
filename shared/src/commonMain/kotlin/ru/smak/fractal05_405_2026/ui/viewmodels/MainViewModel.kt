@@ -9,6 +9,8 @@ import androidx.lifecycle.ViewModel
 import ru.smak.fractal05_405_2026.application.Converter
 import ru.smak.fractal05_405_2026.domain.DynamicIterationsCalculator
 import ru.smak.fractal05_405_2026.domain.Plane
+import ru.smak.fractal05_405_2026.domain.FractalType
+import ru.smak.fractal05_405_2026.domain.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.RenderConfig
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
 import kotlin.collections.copy
@@ -34,20 +36,44 @@ class MainViewModel(
     )
 
     val currentRenderConfig: RenderConfig
-        get() = RenderConfig(nMax = currentNMax)
+        get() = RenderConfig(currentNMax, rSquared, currentFormulaType, currentColorType)
 
-    private val iterationsCalculator = DynamicIterationsCalculator(
+    var currentFormulaType by mutableStateOf(FractalType.SQUARE)
+    var currentColorType by mutableStateOf(ColorSchemeType.ORIGINAL)
+    var rSquared by mutableStateOf(4.0)
+        private set
+
+    // Сохраняем точное число итераций из файла до следующего перемещения/приближения.
+    private var restoredNMax by mutableStateOf<Int?>(null)
+    val baseNMax: Int get() = iterationsCalculator.baseNMax
+
+    fun restoreFractal(savedPlane: Plane, config: RenderConfig, baseNMax: Int, dynamicIterations: Boolean) {
+        iterationsCalculator = createIterationsCalculator(baseNMax)
+        plane = savedPlane.copy(width = plane.width, height = plane.height)
+        rSquared = config.rSquared
+        currentFormulaType = config.fractalType
+        currentColorType = config.colorScheme
+        isDynamicIterationsEnabled = dynamicIterations
+        restoredNMax = config.nMax
+        showSelection = false
+        selectionRect = Rect()
+        endPan()
+    }
+
+    private fun createIterationsCalculator(baseNMax: Int) = DynamicIterationsCalculator(
         baseNMax = baseNMax,
-        maxNMax = 4000,
+        maxNMax = maxOf(4000, baseNMax),
         initialXLength = 3.0,
         initialYLength = 2.0,
     )
+
+    private var iterationsCalculator by mutableStateOf(createIterationsCalculator(baseNMax))
 
     var isDynamicIterationsEnabled by mutableStateOf(true)
         private set
 
     val currentNMax: Int
-        get() = if (isDynamicIterationsEnabled) {
+        get() = restoredNMax ?: if (isDynamicIterationsEnabled) {
             iterationsCalculator.calculate(plane)
         } else {
             iterationsCalculator.baseNMax
@@ -103,6 +129,7 @@ class MainViewModel(
         panLastPoint = point
 
         // тянем изображение вправо (dxScr > 0) -> окно уезжает влево по x
+        if (dxScr != 0f || dyScr != 0f) restoredNMax = null
         val dxCrt = -(dxScr / plane.xDen)
         val dyCrt =  (dyScr / plane.yDen)
 
@@ -115,11 +142,12 @@ class MainViewModel(
     }
 
     fun setDynamicIterations(enabled: Boolean) {
+        restoredNMax = null
         isDynamicIterationsEnabled = enabled
     }
 
     fun toggleDynamicIterations() {
-        isDynamicIterationsEnabled = !isDynamicIterationsEnabled
+        setDynamicIterations(!isDynamicIterationsEnabled)
     }
 
     fun onCanvasSizeChange(size: IntSize) {
@@ -138,6 +166,7 @@ class MainViewModel(
 
     fun finishSelection() {
         if (selectionRect.isDefined) {
+            restoredNMax = null
             val xMin = Converter.xScrToCrt(selectionRect.topLeft!!.x, plane)
             val yMax = Converter.yScrToCrt(selectionRect.topLeft!!.y, plane)
             val xMax = Converter.xScrToCrt(selectionRect.bottomRight!!.x, plane)

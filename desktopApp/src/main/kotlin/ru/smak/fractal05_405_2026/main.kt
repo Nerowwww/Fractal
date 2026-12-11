@@ -6,6 +6,8 @@ import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import ru.smak.fractal05_405_2026.domain.ColorSchemeType
+import ru.smak.fractal05_405_2026.domain.FractalType
 import ru.smak.fractal05_405_2026.domain.ColorSchemes
 import ru.smak.fractal05_405_2026.domain.FractalFormulas
 import ru.smak.fractal05_405_2026.domain.FractalRenderer
@@ -22,17 +24,25 @@ fun main() = application {
         onCloseRequest = ::exitApplication,
         title = "Fractal05-405-2026 | N_max = ${viewModel.currentNMax}",
     ) {
-        val rSquared = 4.0
-        //val fractal: AlgebraicFractal = remember { Mandelbrot(nMax, rSquared) }
-        val renderer = FractalRenderer(Mandelbrot(viewModel.currentNMax, viewModel.currentFormulaType.formula, rSquared), viewModel.currentColorType.colorFunction)
-        val painter = remember(viewModel.currentNMax) {
-            ComposableFractalPainter(renderer)
+        val config = viewModel.currentRenderConfig
+        val renderer = remember(config) {
+            FractalRenderer(
+                Mandelbrot(config.nMax, config.fractalType.formula, config.rSquared),
+                config.colorScheme.colorFunction,
+            )
+        }
+        val painter = remember(renderer) { ComposableFractalPainter(renderer) }
+        val fileViewModel = remember(viewModel, window) {
+            FractalFileViewModel(viewModel, SwingFractalFileDialogs(window))
         }
 
         MenuBar {
             Menu("Файл") {
+                Item("Открыть…", onClick = fileViewModel::openFractal)
+                Item("Сохранить…", onClick = fileViewModel::saveFractal)
+                Separator()
                 SaveFractalItem(
-                    parent = null,
+                    parent = window,
                     getPlane = { viewModel.plane },
                     renderer = renderer,
                     getNMax = { viewModel.currentNMax },
@@ -48,6 +58,18 @@ fun main() = application {
                     checked = viewModel.isDynamicIterationsEnabled,
                     onCheckedChange = { viewModel.setDynamicIterations(it) },
                 )
+                Menu("Формула") {
+                    FractalType.entries.forEach { type ->
+                        CheckboxItem(type.displayName, checked = viewModel.currentFormulaType == type,
+                            onCheckedChange = { viewModel.currentFormulaType = type })
+                    }
+                }
+                Menu("Цветовая схема") {
+                    ColorSchemeType.entries.forEach { type ->
+                        CheckboxItem(type.displayName, checked = viewModel.currentColorType == type,
+                            onCheckedChange = { viewModel.currentColorType = type })
+                    }
+                }
             }
 
             Menu("Правка") {

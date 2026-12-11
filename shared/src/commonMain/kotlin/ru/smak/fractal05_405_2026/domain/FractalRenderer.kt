@@ -2,12 +2,11 @@ package ru.smak.fractal05_405_2026.domain
 
 import ru.smak.fractal05_405_2026.application.Converter
 import kotlin.concurrent.thread
-import kotlin.math.cos
-import kotlin.math.sin
+
 
 class FractalRenderer(
     private val fractal: AlgebraicFractal,
-    private val colorScheme: (Float) -> Int, // Принимаем цветовую схему
+    private val colorScheme: (Float) -> Int = ColorSchemes.Original,
 ) {
     fun render(plane: Plane, nMax: Int? = null): IntArray {
         val width = plane.width
