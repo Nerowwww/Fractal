@@ -68,12 +68,19 @@ fun App(
                     }
                 }
                 .onPointerEvent(PointerEventType.Release) { event ->
+                    val pos = event.changes.first().position
                     if (!event.buttons.isSecondaryPressed) {
                         viewModel.endPan()
                     }
                     if (viewModel.showSelection && !event.buttons.isPrimaryPressed) {
                         viewModel.showSelection = false
                         viewModel.finishSelection()
+                        if (viewModel.selectionRect.isDefined) {
+                            viewModel.clearSelection()
+                        } else {
+                            viewModel.clearSelection()
+                            viewModel.openJulia(pos)
+                        }
                     }
                 }
                 .onPointerEvent(PointerEventType.Exit) {

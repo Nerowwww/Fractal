@@ -13,8 +13,8 @@ import ru.smak.fractal05_405_2026.domain.FractalType
 import ru.smak.fractal05_405_2026.domain.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.RenderConfig
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
+import ru.smak.fractal05_405_2026.domain.Complex
 import kotlin.collections.copy
-
 
 class MainViewModel(
     baseNMax: Int = 200,
@@ -193,6 +193,19 @@ class MainViewModel(
 
         selectionRect = selectionRect.clear()
         finishUserAction()
+    }
+
+    var juliaPoint: Complex? by mutableStateOf(null)
+        private set
+
+    fun openJulia(point: Offset) {
+        val x = Converter.xScrToCrt(point.x, plane)
+        val y = Converter.yScrToCrt(point.y, plane)
+        juliaPoint = Complex(x, y)
+    }
+
+    fun closeJulia() {
+        juliaPoint = null
     }
 
     private companion object {
