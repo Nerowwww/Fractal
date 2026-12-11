@@ -1,7 +1,4 @@
-package ru.smak.fractal05_405_2026.application
-
-import ru.smak.fractal05_405_2026.domain.Keyframe
-import ru.smak.fractal05_405_2026.domain.animation.Easing
+package ru.smak.fractal05_405_2026.domain.excursion
 
 data class ExcursionSettings(
     val keyframes: List<Keyframe>, // Отсортированы по времени!

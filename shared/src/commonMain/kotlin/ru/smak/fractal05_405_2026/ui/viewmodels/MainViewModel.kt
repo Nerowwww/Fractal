@@ -6,14 +6,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModel
-import ru.smak.fractal05_405_2026.application.Converter
-import ru.smak.fractal05_405_2026.domain.DynamicIterationsCalculator
-import ru.smak.fractal05_405_2026.domain.Plane
-import ru.smak.fractal05_405_2026.domain.FractalType
-import ru.smak.fractal05_405_2026.domain.ColorSchemeType
-import ru.smak.fractal05_405_2026.domain.RenderConfig
+import ru.smak.fractal05_405_2026.domain.plane.Converter
+import ru.smak.fractal05_405_2026.domain.math.DynamicIterationsCalculator
+import ru.smak.fractal05_405_2026.domain.plane.Plane
+import ru.smak.fractal05_405_2026.domain.math.FractalType
+import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
+import ru.smak.fractal05_405_2026.domain.model.RenderConfig
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
-import kotlin.collections.copy
 
 
 class MainViewModel(

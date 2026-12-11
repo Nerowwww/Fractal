@@ -1,9 +1,9 @@
 package ru.smak.fractal05_405_2026.ui.viewmodels
 
 import androidx.lifecycle.ViewModel
-import ru.smak.fractal05_405_2026.application.FractalDocument
-import ru.smak.fractal05_405_2026.application.FractalFile
-import ru.smak.fractal05_405_2026.ui.FractalFileDialogs
+import ru.smak.fractal05_405_2026.application.storage.FractalDocument
+import ru.smak.fractal05_405_2026.application.storage.FractalFile
+import ru.smak.fractal05_405_2026.ui.dialogs.FractalFileDialogs
 import java.io.File
 
 class FractalFileViewModel(

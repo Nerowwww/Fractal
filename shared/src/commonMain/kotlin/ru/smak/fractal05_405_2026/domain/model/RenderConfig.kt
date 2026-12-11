@@ -1,4 +1,7 @@
-package ru.smak.fractal05_405_2026.domain
+package ru.smak.fractal05_405_2026.domain.model
+
+import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
+import ru.smak.fractal05_405_2026.domain.math.FractalType
 
 // Параметры, определяющие изображение фрактала.
 data class RenderConfig(

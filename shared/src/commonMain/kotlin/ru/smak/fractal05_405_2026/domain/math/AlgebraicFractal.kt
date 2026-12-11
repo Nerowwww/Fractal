@@ -1,4 +1,4 @@
-package ru.smak.fractal05_405_2026.domain
+package ru.smak.fractal05_405_2026.domain.math
 
 interface AlgebraicFractal {
     fun isInSet(c: Complex): Float

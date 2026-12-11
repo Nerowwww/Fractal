@@ -1,8 +1,11 @@
-package ru.smak.fractal05_405_2026.domain
+package ru.smak.fractal05_405_2026.application.rendering
 
-import ru.smak.fractal05_405_2026.application.Converter
+import ru.smak.fractal05_405_2026.domain.color.ColorSchemes
+import ru.smak.fractal05_405_2026.domain.math.AlgebraicFractal
+import ru.smak.fractal05_405_2026.domain.math.Complex
+import ru.smak.fractal05_405_2026.domain.plane.Converter
+import ru.smak.fractal05_405_2026.domain.plane.Plane
 import kotlin.concurrent.thread
-
 
 class FractalRenderer(
     private val fractal: AlgebraicFractal,

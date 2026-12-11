@@ -7,8 +7,8 @@ import androidx.compose.ui.window.MenuScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import ru.smak.fractal05_405_2026.domain.FractalRenderer
-import ru.smak.fractal05_405_2026.domain.Plane
+import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
+import ru.smak.fractal05_405_2026.domain.plane.Plane
 import java.awt.Color
 import java.awt.Component
 import java.awt.Font

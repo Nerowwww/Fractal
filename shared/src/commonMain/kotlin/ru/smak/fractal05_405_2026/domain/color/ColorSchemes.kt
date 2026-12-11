@@ -1,4 +1,4 @@
-package ru.smak.fractal05_405_2026.domain
+package ru.smak.fractal05_405_2026.domain.color
 
 import kotlin.math.cos
 import kotlin.math.sin

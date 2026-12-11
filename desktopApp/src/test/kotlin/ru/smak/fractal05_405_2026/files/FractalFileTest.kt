@@ -5,9 +5,15 @@ import java.nio.file.Files
 import kotlin.test.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
-import ru.smak.fractal05_405_2026.application.FractalDocument
-import ru.smak.fractal05_405_2026.domain.*
-import ru.smak.fractal05_405_2026.ui.FractalFileDialogs
+import ru.smak.fractal05_405_2026.application.storage.FractalDocument
+import ru.smak.fractal05_405_2026.application.storage.FractalFile
+import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
+import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
+import ru.smak.fractal05_405_2026.domain.math.FractalType
+import ru.smak.fractal05_405_2026.domain.math.Mandelbrot
+import ru.smak.fractal05_405_2026.domain.model.RenderConfig
+import ru.smak.fractal05_405_2026.domain.plane.Plane
+import ru.smak.fractal05_405_2026.ui.dialogs.FractalFileDialogs
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 
@@ -29,8 +35,8 @@ class FractalFileTest {
             RenderConfig(1200, 9.0, FractalType.CUBE, ColorSchemeType.OCEAN),
             baseNMax = 350, dynamicIterations = true,
         )
-        FractalFile.save(file, saved)
-        assertEquals(saved, FractalFile.load(file))
+        FractalFile.save(file.absolutePath, saved)
+        assertEquals(saved, FractalFile.load(file.absolutePath))
     }
 
     @Test
@@ -85,20 +91,20 @@ class FractalFileTest {
     fun rejectsInvalidBoundsAndNonFiniteNumbers() = withFile { file ->
         for (plane in listOf(Plane(1.0, -2.0, -1.0, 1.0), Plane(Double.NaN, 1.0, -1.0, 1.0))) {
             assertFailsWith<IllegalArgumentException> {
-                FractalFile.save(file, FractalDocument(plane, RenderConfig(200)))
+                FractalFile.save(file.absolutePath, FractalDocument(plane, RenderConfig(200)))
             }
         }
-        FractalFile.save(file, FractalDocument(Plane(-2.0, 1.0, -1.0, 1.0), RenderConfig(200)))
+        FractalFile.save(file.absolutePath, FractalDocument(Plane(-2.0, 1.0, -1.0, 1.0), RenderConfig(200)))
         file.writeText(file.readText().replace("xMin=-2.0", "xMin=NaN"))
-        assertFailsWith<IllegalArgumentException> { FractalFile.load(file) }
+        assertFailsWith<IllegalArgumentException> { FractalFile.load(file.absolutePath) }
     }
 
     @Test
     fun rejectsUnsupportedAndIncompleteFiles() = withFile { file ->
         file.writeText("format=mandelbrot-frac\nversion=3\n")
-        assertFailsWith<IllegalArgumentException> { FractalFile.load(file) }
+        assertFailsWith<IllegalArgumentException> { FractalFile.load(file.absolutePath) }
         file.writeText("format=mandelbrot-frac\nversion=2\n")
-        assertFailsWith<IllegalArgumentException> { FractalFile.load(file) }
+        assertFailsWith<IllegalArgumentException> { FractalFile.load(file.absolutePath) }
     }
 
     @Test
@@ -113,7 +119,7 @@ class FractalFileTest {
             nMax=450
             rSquared=9.0
         """.trimIndent())
-        val saved = FractalFile.load(file)
+        val saved = FractalFile.load(file.absolutePath)
         assertEquals(RenderConfig(450, 9.0, FractalType.SQUARE, ColorSchemeType.ORIGINAL), saved.config)
         assertEquals(450, saved.baseNMax)
         assertFalse(saved.dynamicIterations)
@@ -126,7 +132,7 @@ class FractalFileTest {
         model.currentColorType = ColorSchemeType.FIRE
         val before = model.currentRenderConfig
         val plane = model.plane.copy()
-        FractalFile.save(file, FractalDocument(plane, before))
+        FractalFile.save(file.absolutePath, FractalDocument(plane, before))
         val valid = file.readText()
         for (key in listOf("fractalType", "colorScheme")) {
             for (badText in listOf(
@@ -176,7 +182,7 @@ class FractalFileTest {
             assertEquals("original", file.readText())
             dialogs.overwrite = true
             actions.saveFractal()
-            assertEquals(FractalType.SQUARE, FractalFile.load(file).config.fractalType)
+            assertEquals(FractalType.SQUARE, FractalFile.load(file.absolutePath).config.fractalType)
         } finally { folder.deleteRecursively() }
     }
 

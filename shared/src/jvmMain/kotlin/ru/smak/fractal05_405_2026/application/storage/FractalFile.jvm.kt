@@ -1,9 +1,9 @@
-package ru.smak.fractal05_405_2026.application
+package ru.smak.fractal05_405_2026.application.storage
 
-import ru.smak.fractal05_405_2026.domain.ColorSchemeType
-import ru.smak.fractal05_405_2026.domain.FractalType
-import ru.smak.fractal05_405_2026.domain.Plane
-import ru.smak.fractal05_405_2026.domain.RenderConfig
+import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
+import ru.smak.fractal05_405_2026.domain.math.FractalType
+import ru.smak.fractal05_405_2026.domain.plane.Plane
+import ru.smak.fractal05_405_2026.domain.model.RenderConfig
 import java.io.File
 import java.util.Properties
 

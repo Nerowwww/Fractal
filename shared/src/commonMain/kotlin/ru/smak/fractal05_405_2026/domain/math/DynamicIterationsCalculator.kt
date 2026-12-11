@@ -1,5 +1,6 @@
-package ru.smak.fractal05_405_2026.domain
+package ru.smak.fractal05_405_2026.domain.math
 
+import ru.smak.fractal05_405_2026.domain.plane.Plane
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.pow

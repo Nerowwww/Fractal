@@ -1,4 +1,4 @@
-package ru.smak.fractal05_405_2026.ui
+package ru.smak.fractal05_405_2026.ui.dialogs
 
 import java.awt.Component
 import java.io.File

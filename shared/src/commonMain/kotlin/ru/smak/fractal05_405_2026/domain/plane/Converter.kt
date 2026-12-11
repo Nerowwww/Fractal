@@ -1,6 +1,4 @@
-package ru.smak.fractal05_405_2026.application
-
-import ru.smak.fractal05_405_2026.domain.Plane
+package ru.smak.fractal05_405_2026.domain.plane
 
 object Converter {
     fun xCrtToScr(x: Double, plane: Plane): Float{
