@@ -1,15 +1,13 @@
 package ru.smak.fractal05_405_2026.domain
 
-import org.jetbrains.skia.TextBlob
 import ru.smak.fractal05_405_2026.application.Converter
 import kotlin.concurrent.thread
-import kotlin.math.cos
-import kotlin.math.sin
 
 class FractalRenderer(
     private val fractal: AlgebraicFractal,
+    private val colorScheme: (Float) -> Int = ColorSchemes.Original,
 ) {
-    fun render(plane: Plane): IntArray {
+    fun render(plane: Plane, nMax: Int? = null): IntArray {
         val width = plane.width
         val height = plane.height
 
@@ -20,14 +18,19 @@ class FractalRenderer(
             Runtime.getRuntime().availableProcessors().coerceAtLeast(1),
             height
         )
-        (0..<threadCount).map{ t ->
+        (0..<threadCount).map { t ->
             thread {
-                for (y in t ..< height step threadCount) {
+                for (y in t..<height step threadCount) {
                     val yC = Converter.yScrToCrt(y.toFloat(), plane)
-                    for (x in 0..<width){
+                    for (x in 0..<width) {
                         val xC = Converter.xScrToCrt(x.toFloat(), plane)
-                        val value = fractal.isInSet(Complex(xC, yC))
-                        pixels[y * width + x] = colorFor(value)
+                        val point = Complex(xC, yC)
+                        val value = if (nMax != null) {
+                            fractal.isInSet(point, nMax)
+                        } else {
+                            fractal.isInSet(point)
+                        }
+                        pixels[y * width + x] = colorScheme(value)
                     }
                 }
             }
@@ -35,16 +38,4 @@ class FractalRenderer(
         return pixels
     }
 
-    private fun colorFor(value: Float): Int {
-        if (value == 1f) return 0xFF000000.toInt()
-
-        fun channel(v: Float): Int = (v.coerceIn(0f, 1f) * 255f).toInt()
-
-        val r = channel((cos(12f * value) + 1f) / 2f)
-        val g = channel((sin(17f * value) * cos(18f * (1f - value)) + 1f) / 2f)
-        val cosValue = cos(11f * value)
-        val b = channel(cosValue * cosValue)
-
-        return 0xFF shl 24 or (r shl 16) or (g shl 8) or b
-    }
 }
