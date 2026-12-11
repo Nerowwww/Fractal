@@ -14,6 +14,12 @@ import ru.smak.fractal05_405_2026.ui.rendering.Rect
 class MainViewModel(
     baseNMax: Int = 200,
 ) : ViewModel() {
+    private val undoHistory = mutableListOf<Plane>()
+    private var actionStartPlane: Plane? = null
+
+    var canUndo by mutableStateOf(false)
+        private set
+
     var plane: Plane by mutableStateOf(
         Plane(
             -2.0,
@@ -22,6 +28,9 @@ class MainViewModel(
             1.0
         )
     )
+
+    val currentRenderConfig: RenderConfig
+        get() = RenderConfig(nMax = currentNMax)
 
     private val iterationsCalculator = DynamicIterationsCalculator(
         baseNMax = baseNMax,
@@ -53,12 +62,42 @@ class MainViewModel(
 
     private var panLastPoint: Offset? = null
 
+    private fun beginUserAction() {
+        if (actionStartPlane == null) actionStartPlane = plane.copy()
+    }
+
+    private fun finishUserAction() {
+        val before = actionStartPlane ?: return
+        actionStartPlane = null
+        if (before.xMin == plane.xMin && before.xMax == plane.xMax &&
+            before.yMin == plane.yMin && before.yMax == plane.yMax
+        ) return
+
+        if (undoHistory.size == MAX_UNDO_STEPS) undoHistory.removeAt(0)
+        undoHistory.add(before)
+        canUndo = true
+    }
+
+    fun undo() {
+        if (actionStartPlane != null) return
+        val previous = undoHistory.removeLastOrNull() ?: return
+        plane = previous.copy(width = plane.width, height = plane.height)
+        canUndo = undoHistory.isNotEmpty()
+    }
+
+    fun startPan(point: Offset) {
+        beginUserAction()
+        panLastPoint = point
     fun saveImage(format: String) {
         // TODO: сохранить фрактал как изображение в формате format
     }
 
     fun saveJson() {
         // TODO: сохранить фрактал в JSON
+    fun endPan() {
+        val wasPanning = panLastPoint != null
+        panLastPoint = null
+        if (wasPanning) finishUserAction()
     }
 
     fun undo() {
@@ -82,17 +121,44 @@ class MainViewModel(
         selectionRect = selectionRect.addPoint(point)
     }
 
-    fun clearSelection() {
+    fun startSelection(point: Offset) {
+        beginUserAction()
+        selectionRect = selectionRect.clear().addPoint(point)
+    }
+
+    fun finishSelection() {
         if (selectionRect.isDefined) {
             val xMin = Converter.xScrToCrt(selectionRect.topLeft!!.x, plane)
             val yMax = Converter.yScrToCrt(selectionRect.topLeft!!.y, plane)
             val xMax = Converter.xScrToCrt(selectionRect.bottomRight!!.x, plane)
             val yMin = Converter.yScrToCrt(selectionRect.bottomRight!!.y, plane)
+            if (xMin != xMax && yMin != yMax) {
+                plane = plane.copy(xMin, xMax, yMin, yMax)
+            }
+        }
+        selectionRect = selectionRect.clear()
+        finishUserAction()
+    }
 
-            plane = plane.copy(xMin, xMax, yMin, yMax)
+    fun clearSelection() {
+        if (selectionRect.isDefined) {
+            beginUserAction()
+            val xMin = Converter.xScrToCrt(selectionRect.topLeft!!.x, plane)
+            val yMax = Converter.yScrToCrt(selectionRect.topLeft!!.y, plane)
+            val xMax = Converter.xScrToCrt(selectionRect.bottomRight!!.x, plane)
+            val yMin = Converter.yScrToCrt(selectionRect.bottomRight!!.y, plane)
+
+            if (xMin != xMax && yMin != yMax) {
+                plane = plane.copy(xMin, xMax, yMin, yMax)
+            }
 
         }
 
         selectionRect = selectionRect.clear()
+        finishUserAction()
+    }
+
+    private companion object {
+        const val MAX_UNDO_STEPS = 100
     }
 }
