@@ -91,16 +91,16 @@ fun App(
             }
 
 
-            Text(
-                text = "Формула: ${viewModel.currentFormulaType.displayName} | Цвет: ${viewModel.currentColorType.displayName}",
-                modifier = Modifier
-                    .align(Alignment.TopStart) // В левый верхний угол
-                    .padding(16.dp)
-                    .background(Color.White.copy(alpha = 0.8f)) // Полупрозрачный фон для читаемости
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                color = Color.Black,
-                fontSize = 16.sp
-            )
+//            Text(
+//                text = "Формула: ${viewModel.currentFormulaType.displayName} | Цвет: ${viewModel.currentColorType.displayName}",
+//                modifier = Modifier
+//                    .align(Alignment.TopStart) // В левый верхний угол
+//                    .padding(16.dp)
+//                    .background(Color.White.copy(alpha = 0.8f)) // Полупрозрачный фон для читаемости
+//                    .padding(horizontal = 8.dp, vertical = 4.dp),
+//                color = Color.Black,
+//                fontSize = 16.sp
+//            )
         }
     }
 }

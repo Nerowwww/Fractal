@@ -24,7 +24,7 @@ fun main() = application {
     ) {
         val rSquared = 4.0
         //val fractal: AlgebraicFractal = remember { Mandelbrot(nMax, rSquared) }
-        val renderer = FractalRenderer(Mandelbrot(viewModel.currentNMax, viewModel.currentFormulaType.formula, rSquared))
+        val renderer = FractalRenderer(Mandelbrot(viewModel.currentNMax, viewModel.currentFormulaType.formula, rSquared), viewModel.currentColorType.colorFunction)
         val painter = remember(viewModel.currentNMax) {
             ComposableFractalPainter(renderer)
         }
