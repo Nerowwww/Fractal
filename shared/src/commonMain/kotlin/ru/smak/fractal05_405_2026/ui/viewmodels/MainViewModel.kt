@@ -11,6 +11,9 @@ import ru.smak.fractal05_405_2026.domain.DynamicIterationsCalculator
 import ru.smak.fractal05_405_2026.domain.Plane
 import ru.smak.fractal05_405_2026.domain.RenderConfig
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
+import kotlin.collections.copy
+import ru.smak.fractal05_405_2026.domain.FractalType
+import ru.smak.fractal05_405_2026.domain.ColorSchemeType
 
 class MainViewModel(
     baseNMax: Int = 200,
@@ -53,6 +56,9 @@ class MainViewModel(
     var showSelection by mutableStateOf(false)
 
     var selectionRect by mutableStateOf(Rect())
+
+    var currentFormulaType by mutableStateOf(FractalType.SQUARE)
+    var currentColorType by mutableStateOf(ColorSchemeType.ORIGINAL)
 
     private var panLastPoint: Offset? = null
 

@@ -6,7 +6,8 @@ import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
+import ru.smak.fractal05_405_2026.domain.ColorSchemes
+import ru.smak.fractal05_405_2026.domain.FractalFormulas
 import ru.smak.fractal05_405_2026.domain.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.Mandelbrot
 import ru.smak.fractal05_405_2026.ui.App
@@ -23,7 +24,7 @@ fun main() = application {
     ) {
         val rSquared = 4.0
         //val fractal: AlgebraicFractal = remember { Mandelbrot(nMax, rSquared) }
-        val renderer = FractalRenderer(Mandelbrot(viewModel.currentNMax, rSquared))
+        val renderer = FractalRenderer(Mandelbrot(viewModel.currentNMax, viewModel.currentFormulaType.formula, rSquared))
         val painter = remember(viewModel.currentNMax) {
             ComposableFractalPainter(renderer)
         }
