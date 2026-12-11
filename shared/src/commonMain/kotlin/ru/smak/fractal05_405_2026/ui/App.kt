@@ -41,7 +41,7 @@ fun App(
         ) {
             with(painter) {
                 drawScope = this@Canvas
-                paint(viewModel.plane, viewModel.currentNMax)
+                paint(viewModel.plane, viewModel.currentRenderConfig)
             }
         }
         Canvas(

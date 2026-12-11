@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import ru.smak.fractal05_405_2026.application.Converter
 import ru.smak.fractal05_405_2026.domain.DynamicIterationsCalculator
 import ru.smak.fractal05_405_2026.domain.Plane
+import ru.smak.fractal05_405_2026.domain.RenderConfig
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
 
 class MainViewModel(
@@ -22,6 +23,9 @@ class MainViewModel(
             1.0
         )
     )
+
+    val currentRenderConfig: RenderConfig
+        get() = RenderConfig(nMax = currentNMax)
 
     private val iterationsCalculator = DynamicIterationsCalculator(
         baseNMax = baseNMax,
