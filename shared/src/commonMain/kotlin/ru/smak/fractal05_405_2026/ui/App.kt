@@ -5,7 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -19,6 +21,7 @@ import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
@@ -54,7 +57,7 @@ fun App(
                         viewModel.startPan(pos)
                     } else if (event.buttons.isPrimaryPressed) {
                         viewModel.showSelection = true
-                        viewModel.addSelectionPoint(pos)
+                        viewModel.startSelection(pos)
                     }
                 }
                 .onPointerEvent(PointerEventType.Move) { event ->
@@ -71,9 +74,11 @@ fun App(
                     }
                     if (viewModel.showSelection && !event.buttons.isPrimaryPressed) {
                         viewModel.showSelection = false
+                        viewModel.finishSelection()
                         if (viewModel.selectionRect.isDefined) {
                             viewModel.clearSelection()
                         } else {
+                            viewModel.clearSelection()
                             viewModel.openJulia(pos)
                         }
                     }
@@ -91,6 +96,18 @@ fun App(
                     0.4f,
                 )
             }
+
+
+//            Text(
+//                text = "Формула: ${viewModel.currentFormulaType.displayName} | Цвет: ${viewModel.currentColorType.displayName}",
+//                modifier = Modifier
+//                    .align(Alignment.TopStart) // В левый верхний угол
+//                    .padding(16.dp)
+//                    .background(Color.White.copy(alpha = 0.8f)) // Полупрозрачный фон для читаемости
+//                    .padding(horizontal = 8.dp, vertical = 4.dp),
+//                color = Color.Black,
+//                fontSize = 16.sp
+//            )
         }
     }
 }
