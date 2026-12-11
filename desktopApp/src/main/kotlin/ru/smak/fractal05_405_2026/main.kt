@@ -13,7 +13,9 @@ import ru.smak.fractal05_405_2026.domain.FractalFormulas
 import ru.smak.fractal05_405_2026.domain.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.Mandelbrot
 import ru.smak.fractal05_405_2026.ui.App
+import ru.smak.fractal05_405_2026.ui.SwingFractalFileDialogs
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
+import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 
 fun main() = application {

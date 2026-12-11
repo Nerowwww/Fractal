@@ -5,6 +5,7 @@ import java.nio.file.Files
 import kotlin.test.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
+import ru.smak.fractal05_405_2026.application.FractalDocument
 import ru.smak.fractal05_405_2026.domain.*
 import ru.smak.fractal05_405_2026.ui.FractalFileDialogs
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
