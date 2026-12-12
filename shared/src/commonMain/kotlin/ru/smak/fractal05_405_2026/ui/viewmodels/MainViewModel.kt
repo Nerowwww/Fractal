@@ -6,35 +6,61 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModel
+import ru.smak.fractal05_405_2026.domain.plane.Converter
+import ru.smak.fractal05_405_2026.domain.math.DynamicIterationsCalculator
+import ru.smak.fractal05_405_2026.domain.plane.Plane
+import ru.smak.fractal05_405_2026.domain.math.FractalType
+import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
+import ru.smak.fractal05_405_2026.domain.model.RenderConfig
 import ru.smak.fractal05_405_2026.application.Converter
 import ru.smak.fractal05_405_2026.domain.DynamicIterationsCalculator
 import ru.smak.fractal05_405_2026.domain.Plane
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
 
+
 class MainViewModel(
     baseNMax: Int = 200,
 ) : ViewModel() {
+    private var basePlane: Plane = Plane(
+        -2.0,
+        1.0,
+        -1.0,
+        1.0)
     private val undoHistory = mutableListOf<Plane>()
     private var actionStartPlane: Plane? = null
 
     var canUndo by mutableStateOf(false)
         private set
 
-    var plane: Plane by mutableStateOf(
-        Plane(
-            -2.0,
-            1.0,
-            -1.0,
-            1.0
-        )
-    )
+    var plane: Plane by mutableStateOf(basePlane.copy())
 
     val currentRenderConfig: RenderConfig
-        get() = RenderConfig(nMax = currentNMax)
+        get() = RenderConfig(currentNMax, rSquared, currentFormulaType, currentColorType)
 
-    private val iterationsCalculator = DynamicIterationsCalculator(
+
+    var rSquared by mutableStateOf(4.0)
+        private set
+
+    // Сохраняем точное число итераций из файла до следующего перемещения/приближения.
+    private var restoredNMax by mutableStateOf<Int?>(null)
+    val baseNMax: Int get() = iterationsCalculator.baseNMax
+
+    fun restoreFractal(savedPlane: Plane, config: RenderConfig, baseNMax: Int, dynamicIterations: Boolean) {
+        iterationsCalculator = createIterationsCalculator(baseNMax)
+        plane = savedPlane.copy(width = plane.width, height = plane.height)
+        rSquared = config.rSquared
+        currentFormulaType = config.fractalType
+        currentColorType = config.colorScheme
+        isDynamicIterationsEnabled = dynamicIterations
+        restoredNMax = config.nMax
+        showSelection = false
+        selectionRect = Rect()
+        endPan()
+    }
+
+    private fun createIterationsCalculator(baseNMax: Int) = DynamicIterationsCalculator(
         baseNMax = baseNMax,
-        maxNMax = 4000,
+        maxNMax = maxOf(4000, baseNMax),
         initialXLength = 3.0,
         initialYLength = 2.0,
     )
@@ -46,11 +72,13 @@ class MainViewModel(
         isDynamicIterationsEnabled = !isDynamicIterationsEnabled
     }
 
+    private var iterationsCalculator by mutableStateOf(createIterationsCalculator(baseNMax))
+
     var isDynamicIterationsEnabled by mutableStateOf(true)
         private set
 
     val currentNMax: Int
-        get() = if (isDynamicIterationsEnabled) {
+        get() = restoredNMax ?: if (isDynamicIterationsEnabled) {
             iterationsCalculator.calculate(plane)
         } else {
             iterationsCalculator.baseNMax
@@ -59,6 +87,9 @@ class MainViewModel(
     var showSelection by mutableStateOf(false)
 
     var selectionRect by mutableStateOf(Rect())
+
+    var currentFormulaType by mutableStateOf(FractalType.SQUARE)
+    var currentColorType by mutableStateOf(ColorSchemeType.ORIGINAL)
 
     private var panLastPoint: Offset? = null
 
@@ -85,36 +116,56 @@ class MainViewModel(
         canUndo = undoHistory.isNotEmpty()
     }
 
+    private fun updatePlane() {
+        plane = basePlane.recomputePlane(plane.width, plane.height)
+    }
+
     fun startPan(point: Offset) {
         beginUserAction()
         panLastPoint = point
-    fun saveImage(format: String) {
-        // TODO: сохранить фрактал как изображение в формате format
     }
 
-    fun saveJson() {
-        // TODO: сохранить фрактал в JSON
     fun endPan() {
         val wasPanning = panLastPoint != null
         panLastPoint = null
         if (wasPanning) finishUserAction()
     }
 
-    fun undo() {
-        // TODO: отмена действия
+    fun pan(point: Offset) {
+        val last = panLastPoint ?: return
+        val dxScr = point.x - last.x
+        val dyScr = point.y - last.y
+        panLastPoint = point
+
+        // тянем изображение вправо (dxScr > 0) -> окно уезжает влево по x
+        if (dxScr != 0f || dyScr != 0f) restoredNMax = null
+        val dxCrt = -(dxScr / plane.xDen)
+        val dyCrt =  (dyScr / plane.yDen)
+
+        basePlane = basePlane.copy(
+            xMin = basePlane.xMin + dxCrt,
+            xMax = basePlane.xMax + dxCrt,
+            yMin = basePlane.yMin + dyCrt,
+            yMax = basePlane.yMax + dyCrt,
+        )
+        updatePlane()
     }
 
+    fun setDynamicIterations(enabled: Boolean) {
+        restoredNMax = null
+        isDynamicIterationsEnabled = enabled
     fun openFractalAnimation() {
         // TODO: открыть окно экскурсии по фракталу
     }
 
     fun toggleDynamicIterations() {
-        isDynamicIterationsEnabled = !isDynamicIterationsEnabled
+        setDynamicIterations(!isDynamicIterationsEnabled)
     }
 
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
         plane = plane.copy(width = size.width, height = size.height)
+        updatePlane()
     }
 
     fun addSelectionPoint(point: Offset) {
@@ -128,13 +179,17 @@ class MainViewModel(
 
     fun finishSelection() {
         if (selectionRect.isDefined) {
+            restoredNMax = null
             val xMin = Converter.xScrToCrt(selectionRect.topLeft!!.x, plane)
             val yMax = Converter.yScrToCrt(selectionRect.topLeft!!.y, plane)
             val xMax = Converter.xScrToCrt(selectionRect.bottomRight!!.x, plane)
             val yMin = Converter.yScrToCrt(selectionRect.bottomRight!!.y, plane)
-            if (xMin != xMax && yMin != yMax) {
-                plane = plane.copy(xMin, xMax, yMin, yMax)
-            }
+            basePlane = basePlane.copy(
+                xMin = xMin,
+                xMax = xMax,
+                yMin = yMin,
+                yMax = yMax)
+            updatePlane()
         }
         selectionRect = selectionRect.clear()
         finishUserAction()
@@ -148,9 +203,15 @@ class MainViewModel(
             val xMax = Converter.xScrToCrt(selectionRect.bottomRight!!.x, plane)
             val yMin = Converter.yScrToCrt(selectionRect.bottomRight!!.y, plane)
 
-            if (xMin != xMax && yMin != yMax) {
-                plane = plane.copy(xMin, xMax, yMin, yMax)
-            }
+            basePlane = basePlane.copy(
+                xMin = xMin,
+                xMax = xMax,
+                yMin = yMin,
+                yMax = yMax)
+            updatePlane()
+//            if (xMin != xMax && yMin != yMax) {
+//                plane = plane.copy(xMin, xMax, yMin, yMax)
+//            }
 
         }
 

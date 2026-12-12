@@ -1,6 +1,7 @@
-package ru.smak.fractal05_405_2026.application
+package ru.smak.fractal05_405_2026.application.excursion
 
-import ru.smak.fractal05_405_2026.domain.Plane
+import ru.smak.fractal05_405_2026.domain.excursion.ExcursionSettings
+import ru.smak.fractal05_405_2026.domain.plane.Plane
 import java.awt.image.BufferedImage
 
 /* Интерфейс для генерации видеоряда (Реализует Георгий).
