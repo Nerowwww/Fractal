@@ -1,4 +1,4 @@
-package ru.smak.fractal05_405_2026
+package ru.smak.fractal05_405_2026.application
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.key.Key
@@ -7,8 +7,8 @@ import androidx.compose.ui.window.MenuScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import ru.smak.fractal05_405_2026.domain.FractalRenderer
-import ru.smak.fractal05_405_2026.domain.Plane
+import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
+import ru.smak.fractal05_405_2026.domain.plane.Plane
 import java.awt.Color
 import java.awt.Component
 import java.awt.Font
@@ -18,7 +18,6 @@ import java.io.File
 import java.lang.reflect.Method
 import java.math.BigDecimal
 import java.math.MathContext
-import java.math.RoundingMode
 import javax.imageio.IIOImage
 import javax.imageio.ImageIO
 import javax.imageio.ImageWriteParam

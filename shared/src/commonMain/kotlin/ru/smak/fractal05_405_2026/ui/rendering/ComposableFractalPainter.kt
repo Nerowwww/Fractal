@@ -7,9 +7,9 @@ import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
-import ru.smak.fractal05_405_2026.domain.FractalRenderer
-import ru.smak.fractal05_405_2026.domain.Plane
-import ru.smak.fractal05_405_2026.domain.RenderConfig
+import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
+import ru.smak.fractal05_405_2026.domain.plane.Plane
+import ru.smak.fractal05_405_2026.domain.model.RenderConfig
 
 class ComposableFractalPainter(
     private val renderer: FractalRenderer,
