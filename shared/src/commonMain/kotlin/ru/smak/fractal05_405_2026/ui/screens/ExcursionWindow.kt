@@ -66,17 +66,18 @@ fun ExcursionWindow(
                         selected = selected
                     )
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = {
-                            viewModel.add(currentView)
-                            selected = viewModel.keyframes.lastIndex
-                        }) { Text("Добавить текущий вид") }
+                }
 
-                        Button(
-                            enabled = selected in viewModel.keyframes.indices,
-                            onClick = { viewModel.update(selected, currentView) }
-                        ) { Text("Обновить выбранный") }
-                    }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        viewModel.add(currentView)
+                        selected = viewModel.keyframes.lastIndex
+                    }) { Text("Добавить текущий вид") }
+
+                    Button(
+                        enabled = selected in viewModel.keyframes.indices,
+                        onClick = { viewModel.update(selected, currentView) }
+                    ) { Text("Обновить выбранный") }
                 }
 
                 HorizontalDivider()
