@@ -1,5 +1,8 @@
 package ru.smak.fractal05_405_2026
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
@@ -13,6 +16,7 @@ import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.math.Mandelbrot
 import ru.smak.fractal05_405_2026.ui.App
 import ru.smak.fractal05_405_2026.ui.dialogs.SwingFractalFileDialogs
+import ru.smak.fractal05_405_2026.ui.excursion.ExcursionWindow
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
@@ -20,6 +24,8 @@ import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 fun main() = application {
     val nMax = 200
     val viewModel = remember { MainViewModel(nMax) }
+
+    var showExcursion by remember { mutableStateOf(false) }
 
     Window(
         onCloseRequest = ::exitApplication,
@@ -70,6 +76,10 @@ fun main() = application {
                 }
             }
 
+            Menu("Экскурсия") {
+                Item("Настроить экскурсию…", onClick = { showExcursion = true })
+            }
+
             Menu("Правка") {
                 Item(
                     text = "Отменить действие",
@@ -83,4 +93,9 @@ fun main() = application {
 
         App(viewModel, painter)
     }
+    ExcursionWindow(
+        visible = showExcursion,
+        onClose = { showExcursion = false },
+        currentPlane = { viewModel.plane },
+    )
 }
