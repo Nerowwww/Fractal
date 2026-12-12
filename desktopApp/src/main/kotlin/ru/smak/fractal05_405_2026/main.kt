@@ -1,11 +1,17 @@
 package ru.smak.fractal05_405_2026
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.lifecycle.ViewModel
+import ru.smak.fractal.ui.screens.ExcursionWindow
+import ru.smak.fractal05_405_2026.application.FractalFrameGenerator
+import ru.smak.fractal05_405_2026.application.JCodecVideoEncoder
 import ru.smak.fractal05_405_2026.application.SaveFractalItem
 import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.math.FractalType
@@ -17,9 +23,16 @@ import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 
+import ru.smak.fractal05_405_2026.ui.viewmodels.ExcursionViewModel
+
 fun main() = application {
     val nMax = 200
-    val viewModel = remember { MainViewModel(nMax) }
+    var showExcursionWindow by remember {
+        mutableStateOf(false)
+    }
+    val viewModel = remember { MainViewModel(nMax)
+
+    }
 
     Window(
         onCloseRequest = ::exitApplication,
@@ -35,6 +48,13 @@ fun main() = application {
         val painter = remember(renderer) { ComposableFractalPainter(renderer) }
         val fileViewModel = remember(viewModel, window) {
             FractalFileViewModel(viewModel, SwingFractalFileDialogs(window))
+        }
+
+        val excursionViewModel = remember(renderer) {
+            ExcursionViewModel(
+                frameGenerator = FractalFrameGenerator(renderer),
+                encoder = JCodecVideoEncoder(),
+            )
         }
 
         MenuBar {
@@ -82,8 +102,24 @@ fun main() = application {
                 )
             }
 
+            Menu("Экскурсия") {
+                Item("Открыть настройки экскурсии") {
+                    showExcursionWindow = true
+                }
+            }
+
         }
 
         App(viewModel, painter)
+    }
+
+    if (showExcursionWindow) {
+        ExcursionWindow(
+            viewModel = excursionViewModel,
+            currentView = ViewModel.plane.toViewRect(),
+            onClose = {
+                showExcursionWindow = false
+            }
+        )
     }
 }
