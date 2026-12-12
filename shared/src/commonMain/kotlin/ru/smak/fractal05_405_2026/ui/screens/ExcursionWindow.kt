@@ -1,7 +1,9 @@
 package ru.smak.fractal.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -22,249 +24,132 @@ fun ExcursionWindow(
     currentView: ViewRect,
     onClose: () -> Unit
 ) {
-
-    var selected by remember {
-        mutableIntStateOf(-1)
-    }
+    var selected by remember { mutableIntStateOf(-1) }
 
     Window(
         onCloseRequest = onClose,
         title = "Экскурсия по фракталу",
-        state = rememberWindowState(
-            width = 620.dp,
-            height = 700.dp
-        )
+        state = rememberWindowState(width = 620.dp, height = 640.dp)
     ) {
-
         MaterialTheme {
-
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.fillMaxSize().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Text("Ключевые кадры", style = MaterialTheme.typography.titleLarge)
 
-                Text(
-                    "Ключевые кадры",
-                    style = MaterialTheme.typography.titleLarge
-                )
-
-                // Список ключевых кадров
-                KeyframeList(
-                    items = viewModel.keyframes,
-                    onRemove = {
-                        viewModel.remove(it)
-                        if (selected == it) selected = -1
-                        else if (selected > it) selected--
-                    },
-                    onMoveUp = {
-                        viewModel.move(it, -1)
-                        if (selected == it) selected--
-                        else if (selected == it - 1) selected++
-                    },
-                    onMoveDown = {
-                        viewModel.move(it, 1)
-                        if (selected == it) selected++
-                        else if (selected == it + 1) selected--
-                    },
-                    onSelect = {
-                        selected = it
-                    },
-                    selected = selected
-                )
-
-                // Добавление и изменение кадров
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                // ── верх: список, тянется и скроллится ──
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    KeyframeList(
+                        items = viewModel.keyframes,
+                        onRemove = {
+                            viewModel.remove(it)
+                            if (selected == it) selected = -1
+                            else if (selected > it) selected--
+                        },
+                        onMoveUp = {
+                            viewModel.move(it, -1)
+                            if (selected == it) selected--
+                            else if (selected == it - 1) selected++
+                        },
+                        onMoveDown = {
+                            viewModel.move(it, 1)
+                            if (selected == it) selected++
+                            else if (selected == it + 1) selected--
+                        },
+                        onSelect = { selected = it },
+                        selected = selected
+                    )
 
-                    Button(
-                        onClick = {
-
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
                             viewModel.add(currentView)
-
                             selected = viewModel.keyframes.lastIndex
-                        }
-                    ) {
-                        Text("Добавить текущий вид")
-                    }
+                        }) { Text("Добавить текущий вид") }
 
-                    Button(
-                        enabled = selected in viewModel.keyframes.indices,
-                        onClick = {
-
-                            viewModel.update(
-                                selected,
-                                currentView
-                            )
-                        }
-                    ) {
-                        Text("Обновить выбранный")
+                        Button(
+                            enabled = selected in viewModel.keyframes.indices,
+                            onClick = { viewModel.update(selected, currentView) }
+                        ) { Text("Обновить выбранный") }
                     }
                 }
 
                 HorizontalDivider()
 
-                Text(
-                    "Настройки видео",
-                    style = MaterialTheme.typography.titleLarge
-                )
+                // ── низ: настройки, 2×2, не скроллится ──
+                Text("Настройки видео", style = MaterialTheme.typography.titleLarge)
 
-                // Продолжительность
-                SettingField(
-                    label = "Длительность (сек.)",
-                    value = viewModel.settings.durationSeconds
-                ) {
-                    viewModel.updateSettings(duration = it)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingField("Длит. (сек)", viewModel.settings.durationSeconds,
+                        Modifier.weight(1f)) { viewModel.updateSettings(duration = it) }
+                    SettingField("FPS", viewModel.settings.fps,
+                        Modifier.weight(1f)) { viewModel.updateSettings(fps = it) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingField("Ширина", viewModel.settings.width,
+                        Modifier.weight(1f)) { viewModel.updateSettings(width = it) }
+                    SettingField("Высота", viewModel.settings.height,
+                        Modifier.weight(1f)) { viewModel.updateSettings(height = it) }
                 }
 
-                // FPS
-                SettingField(
-                    label = "FPS",
-                    value = viewModel.settings.fps
-                ) {
-                    viewModel.updateSettings(fps = it)
-                }
-
-                // Ширина
-                SettingField(
-                    label = "Ширина видео",
-                    value = viewModel.settings.width
-                ) {
-                    viewModel.updateSettings(width = it)
-                }
-
-                // Высота
-                SettingField(
-                    label = "Высота видео",
-                    value = viewModel.settings.height
-                ) {
-                    viewModel.updateSettings(height = it)
-                }
-
-                // Запуск и остановка
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         enabled = !viewModel.isRunning,
                         onClick = {
-
-                            val dialog = FileDialog(
-                                null as Frame?,
-                                "Сохранить видео",
-                                FileDialog.SAVE
-                            )
-
+                            val dialog = FileDialog(null as Frame?, "Сохранить видео", FileDialog.SAVE)
                             dialog.file = "fractal-excursion.mp4"
                             dialog.isVisible = true
-
                             val directory = dialog.directory
                             val fileName = dialog.file
-
                             if (directory != null && fileName != null) {
-
-                                val name = if (
-                                    fileName.endsWith(
-                                        ".mp4",
-                                        ignoreCase = true
-                                    )
-                                ) {
-                                    fileName
-                                } else {
-                                    "$fileName.mp4"
-                                }
-
-                                val path = File(
-                                    directory,
-                                    name
-                                ).absolutePath
-
-                                viewModel.start(path)
+                                val name = if (fileName.endsWith(".mp4", true)) fileName else "$fileName.mp4"
+                                viewModel.start(File(directory, name).absolutePath)
                             }
                         }
-                    ) {
-                        Text("Создать видео")
-                    }
+                    ) { Text("Создать видео") }
 
                     OutlinedButton(
                         enabled = viewModel.isRunning,
                         onClick = viewModel::cancel
-                    ) {
-                        Text("Остановить")
-                    }
+                    ) { Text("Остановить") }
                 }
 
-                // Прогресс генерации
                 LinearProgressIndicator(
                     progress = { viewModel.progress },
                     modifier = Modifier.fillMaxWidth()
                 )
-
-                Text(
-                    "${(viewModel.progress * 100).toInt()}% — ${viewModel.status}"
-                )
-
-                // Отображение ошибок
-                viewModel.error?.let {
-
-                    Text(
-                        text = it,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-
-                Text(
-                    "Формат выходного файла: MP4",
-                    style = MaterialTheme.typography.bodySmall
-                )
+                Text("${(viewModel.progress * 100).toInt()}% — ${viewModel.status}")
+                viewModel.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                Text("Формат: MP4", style = MaterialTheme.typography.bodySmall)
             }
         }
     }
 }
 
-// Поле ввода числовых параметров
 @Composable
 private fun SettingField(
     label: String,
     value: Int,
+    modifier: Modifier = Modifier,
     onValue: (Int) -> Unit
 ) {
-
-    var text by remember(value) {
-        mutableStateOf(value.toString())
-    }
-
+    var text by remember(value) { mutableStateOf(value.toString()) }
     OutlinedTextField(
         value = text,
-
         onValueChange = { input ->
-
-            if (
-                input.isEmpty() ||
-                input.all { it.isDigit() }
-            ) {
-
+            if (input.isEmpty() || input.all { it.isDigit() }) {
                 text = input
-
-                input.toIntOrNull()?.let {
-                    onValue(it)
-                }
+                input.toIntOrNull()?.let(onValue)
             }
         },
-
-        label = {
-            Text(label)
-        },
-
+        label = { Text(label) },
         singleLine = true,
-
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Number
-        ),
-
-        modifier = Modifier.fillMaxWidth()
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = modifier
     )
 }
