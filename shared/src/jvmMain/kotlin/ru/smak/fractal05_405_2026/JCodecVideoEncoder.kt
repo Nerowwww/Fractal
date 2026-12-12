@@ -1,7 +1,7 @@
 package ru.smak.fractal05_405_2026
 
 import org.jcodec.api.awt.AWTSequenceEncoder
-import ru.smak.fractal05_405_2026.application.VideoEncoder
+import ru.smak.fractal05_405_2026.application.excursion.VideoEncoder
 import java.awt.image.BufferedImage
 import java.io.File
 import org.jcodec.common.io.NIOUtils
