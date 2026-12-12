@@ -35,7 +35,7 @@ fun FrameWindowScope.FractalMenuBar(
                 getNMax = { viewModel.currentNMax },
             )
         }
-
+        
         Menu("Фрактал") {
             CheckboxItem(
                 text = "Динамическое число итераций",

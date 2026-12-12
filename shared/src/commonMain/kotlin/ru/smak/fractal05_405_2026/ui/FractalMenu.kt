@@ -1,11 +1,14 @@
 package ru.smak.fractal05_405_2026.ui
 
-
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,8 +21,6 @@ import androidx.compose.ui.Modifier
 import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.math.FractalType
 
-// Кнопка "⋮" со списком действий. Сама ничего не делает: состояние приходит параметрами,
-// а о нажатиях меню сообщает наружу через лямбды.
 @Composable
 fun FractalMenu(
     dynamicIterations: Boolean,
@@ -36,17 +37,15 @@ fun FractalMenu(
     onFractalAnimation: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // состояние самого меню: какой список сейчас открыт
     var menu by remember { mutableStateOf(false) }
     var formulaMenu by remember { mutableStateOf(false) }
     var colorMenu by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
 
-    Box(modifier) {
+
         TextButton(onClick = { menu = true }) {
-            Text("⋮", style = MaterialTheme.typography.headlineSmall)
+            Text("☰", style = MaterialTheme.typography.headlineSmall)
         }
-
-        // главный список
         DropdownMenu(
             expanded = menu,
             onDismissRequest = { menu = false },
@@ -56,7 +55,7 @@ fun FractalMenu(
                 onClick = { menu = false; onOpen() },
             )
             DropdownMenuItem(
-                text = { Text("Сохранить…") },
+                text = { Text("Сохранить фрактал…") },
                 onClick = { menu = false; onSave() },
             )
             DropdownMenuItem(
@@ -69,7 +68,6 @@ fun FractalMenu(
             DropdownMenuItem(
                 text = { Text("Динамическое число итераций") },
                 leadingIcon = { Checkbox(checked = dynamicIterations, onCheckedChange = null) },
-                // список не закрываем, чтобы было видно, как переключилась галочка
                 onClick = { onDynamicIterationsChange(!dynamicIterations) },
             )
             DropdownMenuItem(
@@ -97,7 +95,6 @@ fun FractalMenu(
             )
         }
 
-        // выбор формулы
         DropdownMenu(
             expanded = formulaMenu,
             onDismissRequest = { formulaMenu = false },
@@ -111,7 +108,6 @@ fun FractalMenu(
             }
         }
 
-        // выбор цветовой схемы
         DropdownMenu(
             expanded = colorMenu,
             onDismissRequest = { colorMenu = false },
