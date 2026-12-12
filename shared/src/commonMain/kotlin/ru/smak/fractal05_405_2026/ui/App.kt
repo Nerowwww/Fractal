@@ -2,40 +2,23 @@ package ru.smak.fractal05_405_2026.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isPrimaryPressed
+import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
-import ru.smak.fractal05_405_2026.ui.rendering.FractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
-import java.awt.Checkbox
+
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -61,18 +44,6 @@ fun App(
             Box(Modifier.fillMaxSize()) {
 
 
-//                Canvas(
-//                    Modifier
-//                        .fillMaxSize()
-//                        .padding(8.dp)
-//                        .background(Color.White)
-//                        .onSizeChanged { viewModel.onCanvasSizeChange(it) }
-//                ) {
-//                    with(painter) {
-//                        drawScope = this@Canvas
-//                        paint(viewModel.plane)
-//                    }
-//                }
                 Canvas(
                     Modifier
                         .fillMaxSize()
@@ -82,7 +53,7 @@ fun App(
                 ) {
                     with(painter) {
                         drawScope = this@Canvas
-                        paint(viewModel.plane, viewModel.currentRenderConfig)
+                        paint(viewModel.plane)
                     }
                 }
                 Canvas(
@@ -114,7 +85,18 @@ fun App(
                     }
                 }
             }
+
+
+//            Text(
+//                text = "Формула: ${viewModel.currentFormulaType.displayName} | Цвет: ${viewModel.currentColorType.displayName}",
+//                modifier = Modifier
+//                    .align(Alignment.TopStart) // В левый верхний угол
+//                    .padding(16.dp)
+//                    .background(Color.White.copy(alpha = 0.8f)) // Полупрозрачный фон для читаемости
+//                    .padding(horizontal = 8.dp, vertical = 4.dp),
+//                color = Color.Black,
+//                fontSize = 16.sp
+//            )
         }
     }
 }
-
