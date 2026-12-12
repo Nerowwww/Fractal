@@ -1,5 +1,5 @@
 package ru.smak.fractal05_405_2026.domain.plane
-
+import ru.smak.fractal05_405_2026.domain.model.ViewRect
 data class Plane(
     var xMin: Double,
     var xMax: Double,
@@ -55,9 +55,9 @@ data class Plane(
 
 fun Plane.toViewRect(): ViewRect {
     return ViewRect(
-        xMin = this.xMin,
-        xMax = this.xMax,
-        yMin = this.yMin,
-        yMax = this.yMax
+        xMin = xMin,
+        xMax = xMax,
+        yMin = yMin,
+        yMax = yMax
     )
 }
