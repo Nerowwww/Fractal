@@ -6,7 +6,7 @@ import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import ru.smak.fractal05_405_2026.application.SaveFractalItem
+import ru.smak.fractal05_405_2026.ui.SaveFractalItem
 import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.math.FractalType
 import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
@@ -47,9 +47,6 @@ fun main() = application {
                     getPlane = { viewModel.plane },
                     renderer = renderer,
                     getNMax = { viewModel.currentNMax },
-                    getIterations = { viewModel.currentNMax },
-                    getColorScheme = { null },
-                    getFractalFunction = { null },
                 )
             }
 

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 
+
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun App(
