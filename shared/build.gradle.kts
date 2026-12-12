@@ -7,6 +7,12 @@ plugins {
 kotlin {
     jvm()
     sourceSets {
+        val jvmMain by getting {
+            dependencies {
+                implementation("org.jcodec:jcodec:0.2.5")
+                implementation("org.jcodec:jcodec-javase:0.2.5")
+            }
+        }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
