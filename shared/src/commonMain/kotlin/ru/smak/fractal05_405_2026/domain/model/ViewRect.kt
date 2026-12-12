@@ -1,6 +1,6 @@
 package ru.smak.fractal05_405_2026.domain.model
 
-import ru.smak.fractal05_405_2026.domain.Plane
+import ru.smak.fractal05_405_2026.domain.plane.Plane
 
 data class ViewRect(
     val xMin: Double,
