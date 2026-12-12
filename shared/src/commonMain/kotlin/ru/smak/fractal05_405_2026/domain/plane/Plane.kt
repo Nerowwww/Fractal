@@ -52,3 +52,12 @@ data class Plane(
         )
     }
 }
+
+fun Plane.toViewRect(): ViewRect {
+    return ViewRect(
+        xMin = this.xMin,
+        xMax = this.xMax,
+        yMin = this.yMin,
+        yMax = this.yMax
+    )
+}
