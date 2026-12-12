@@ -4,8 +4,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -18,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.math.FractalType
 
@@ -43,24 +47,32 @@ fun FractalMenu(
     Column(Modifier.fillMaxSize()) {
 
 
-        TextButton(onClick = { menu = true }) {
+        TextButton(onClick = { menu = true },contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+            modifier = Modifier.height(32.dp),) {
             Text("☰", style = MaterialTheme.typography.headlineSmall)
         }
         DropdownMenu(
             expanded = menu,
             onDismissRequest = { menu = false },
+            modifier = Modifier.width(220.dp)
         ) {
             DropdownMenuItem(
                 text = { Text("Открыть…") },
                 onClick = { menu = false; onOpen() },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                modifier = Modifier.height(32.dp),
             )
             DropdownMenuItem(
                 text = { Text("Сохранить фрактал…") },
                 onClick = { menu = false; onSave() },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                modifier = Modifier.height(32.dp),
             )
             DropdownMenuItem(
                 text = { Text("Сохранить как изображение…") },
                 onClick = { menu = false; onSaveImage() },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                modifier = Modifier.height(32.dp),
             )
 
             HorizontalDivider()
@@ -69,14 +81,20 @@ fun FractalMenu(
                 text = { Text("Динамическое число итераций") },
                 leadingIcon = { Checkbox(checked = dynamicIterations, onCheckedChange = null) },
                 onClick = { onDynamicIterationsChange(!dynamicIterations) },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                modifier = Modifier.height(32.dp),
             )
             DropdownMenuItem(
                 text = { Text("Формула") },
                 onClick = { menu = false; formulaMenu = true },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                modifier = Modifier.height(32.dp),
             )
             DropdownMenuItem(
                 text = { Text("Цветовая схема") },
                 onClick = { menu = false; colorMenu = true },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                modifier = Modifier.height(32.dp),
             )
 
             HorizontalDivider()
@@ -84,6 +102,8 @@ fun FractalMenu(
             DropdownMenuItem(
                 text = { Text("Экскурсия по фракталу") },
                 onClick = { menu = false; onFractalAnimation() },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                modifier = Modifier.height(32.dp),
             )
 
             HorizontalDivider()
@@ -92,6 +112,8 @@ fun FractalMenu(
                 text = { Text("Отменить действие") },
                 enabled = canUndo,
                 onClick = { menu = false; onUndo() },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                modifier = Modifier.height(32.dp),
             )
         }
 
@@ -102,7 +124,8 @@ fun FractalMenu(
             FractalType.entries.forEach { type ->
                 DropdownMenuItem(
                     text = { Text(type.displayName) },
-                    leadingIcon = { Checkbox(checked = formulaType == type, onCheckedChange = null) },
+                    leadingIcon = { Checkbox(checked = formulaType == type, onCheckedChange = null,
+                        modifier = Modifier.size(20.dp)) },
                     onClick = { formulaMenu = false; onFormulaChange(type) },
                 )
             }
@@ -115,7 +138,7 @@ fun FractalMenu(
             ColorSchemeType.entries.forEach { type ->
                 DropdownMenuItem(
                     text = { Text(type.displayName) },
-                    leadingIcon = { Checkbox(checked = colorType == type, onCheckedChange = null) },
+                    leadingIcon = { Checkbox(checked = colorType == type, onCheckedChange = null,modifier = Modifier.size(20.dp)) },
                     onClick = { colorMenu = false; onColorChange(type) },
                 )
             }
