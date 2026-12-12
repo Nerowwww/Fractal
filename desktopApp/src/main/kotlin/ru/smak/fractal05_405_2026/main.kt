@@ -13,6 +13,7 @@ import ru.smak.fractal.ui.screens.ExcursionWindow
 import ru.smak.fractal05_405_2026.application.FractalFrameGenerator
 import ru.smak.fractal05_405_2026.application.JCodecVideoEncoder
 import ru.smak.fractal05_405_2026.application.SaveFractalItem
+import ru.smak.fractal05_405_2026.ui.SaveFractalItem
 import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.math.FractalType
 import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
@@ -24,6 +25,7 @@ import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.ExcursionViewModel
+import ru.smak.fractal05_405_2026.ui.JuliaWindow
 
 fun main() = application {
     val nMax = 200
@@ -33,6 +35,8 @@ fun main() = application {
     val viewModel = remember { MainViewModel(nMax)
 
     }
+    val rSquared = 4.0
+    val viewModel = remember { MainViewModel(nMax) }
 
     Window(
         onCloseRequest = ::exitApplication,
@@ -81,15 +85,13 @@ fun main() = application {
                 )
                 Menu("Формула") {
                     FractalType.entries.forEach { type ->
-                        CheckboxItem(
-                            type.displayName, checked = viewModel.currentFormulaType == type,
+                        CheckboxItem(type.displayName, checked = viewModel.currentFormulaType == type,
                             onCheckedChange = { viewModel.currentFormulaType = type })
                     }
                 }
                 Menu("Цветовая схема") {
                     ColorSchemeType.entries.forEach { type ->
-                        CheckboxItem(
-                            type.displayName, checked = viewModel.currentColorType == type,
+                        CheckboxItem(type.displayName, checked = viewModel.currentColorType == type,
                             onCheckedChange = { viewModel.currentColorType = type })
                     }
                 }
@@ -123,5 +125,9 @@ fun main() = application {
                 }
             )
         }
+    }
+
+    viewModel.juliaPoint?.let { c ->
+        JuliaWindow(viewModel, c, nMax, viewModel.currentFormulaType, viewModel.currentColorType)
     }
 }

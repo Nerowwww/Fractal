@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 
+
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun App(
@@ -59,12 +60,19 @@ fun App(
                     }
                 }
                 .onPointerEvent(PointerEventType.Release) { event ->
+                    val pos = event.changes.first().position
                     if (!event.buttons.isSecondaryPressed) {
                         viewModel.endPan()
                     }
                     if (viewModel.showSelection && !event.buttons.isPrimaryPressed) {
                         viewModel.showSelection = false
                         viewModel.finishSelection()
+                        if (viewModel.selectionRect.isDefined) {
+                            viewModel.clearSelection()
+                        } else {
+                            viewModel.clearSelection()
+                            viewModel.openJulia(pos)
+                        }
                     }
                 }
                 .onPointerEvent(PointerEventType.Exit) {
