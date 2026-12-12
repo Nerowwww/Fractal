@@ -11,10 +11,6 @@ import ru.smak.fractal05_405_2026.domain.math.DynamicIterationsCalculator
 import ru.smak.fractal05_405_2026.domain.plane.Plane
 import ru.smak.fractal05_405_2026.domain.math.FractalType
 import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
-//import ru.smak.fractal05_405_2026.domain.model.RenderConfig
-//import ru.smak.fractal05_405_2026.application.Converter
-//import ru.smak.fractal05_405_2026.domain.DynamicIterationsCalculator
-//import ru.smak.fractal05_405_2026.domain.Plane
 import ru.smak.fractal05_405_2026.domain.model.RenderConfig
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
 
@@ -65,9 +61,6 @@ class MainViewModel(
         initialXLength = 3.0,
         initialYLength = 2.0,
     )
-//    fun setDynamicIterations(enabled: Boolean) {
-//        isDynamicIterationsEnabled = enabled
-//    }
 
     fun toggleDynamicIterations() {
         isDynamicIterationsEnabled = !isDynamicIterationsEnabled
