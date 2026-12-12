@@ -28,60 +28,8 @@ import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 fun App(
     viewModel: MainViewModel,
     painter: ComposableFractalPainter,
-//    onSaveImage: () -> Unit,
-//    onSaveFrac: () -> Unit,
-//    onFractalAnimation: () -> Unit,
-//    renderer: FractalRenderer,
-//    fileViewModel: FractalFileViewModel,
 ) {
-//    val scope = rememberCoroutineScope()
-//    val dialogs = remember { SwingImageExportDialogs(null) } // или parent
-//    val exporter = remember { JvmImageExporter() }
     MaterialTheme {
-//        Column(Modifier.fillMaxSize()){
-
-//        FractMenu(
-//            dynamicIterations = viewModel.isDynamicIterationsEnabled,
-//            onDynamicIterationsChange = viewModel::setDynamicIterations,
-//            onSaveImage = FractalImageSaver.saveFractal(
-//                plane = getPlane(),
-//                renderer = renderer,
-//                scope = scope,
-//                dialogs = dialogs,
-//                exporter = exporter,
-//                nMax = getNMax(),
-//            )
-//                    //viewModel::saveImage,
-//            onSaveJson = viewModel::saveJson,
-//            onUndo = viewModel::undo,
-//            onFractalAnimation = viewModel::openFractalAnimation,
-//        )
-//            FractMenu(
-//                dynamicIterations = viewModel.isDynamicIterationsEnabled,
-//                onDynamicIterationsChange = viewModel::setDynamicIterations,
-//                onSaveImage = { format ->
-//                    FractalImageSaver.saveFractal(
-//                        plane = viewModel.plane,
-//                        renderer = renderer,
-//                        scope = scope,
-//                        dialogs = dialogs,
-//                        exporter = exporter,
-//                        nMax = viewModel.currentNMax,
-//                    )
-//                },
-//                onSaveJson = fileViewModel::saveFractal,   // ← .frac
-//                onUndo = viewModel::undo,
-//                onFractalAnimation = viewModel::openFractalAnimation,
-//            )
-//        FractMenu(
-//            dynamicIterations = viewModel.isDynamicIterationsEnabled,
-//            onDynamicIterationsChange = viewModel::setDynamicIterations,
-//            onSaveImage = onSaveImage,
-//            onSaveFrac = onSaveFrac,
-//            onUndo = viewModel::undo,
-//            canUndo = viewModel.canUndo,
-//            onFractalAnimation = onFractalAnimation,
-//        )
         Canvas(
             Modifier
                 .fillMaxSize()
@@ -136,20 +84,6 @@ fun App(
                     0.4f,
                 )
             }
-
-
-//            Text(
-//                text = "Формула: ${viewModel.currentFormulaType.displayName} | Цвет: ${viewModel.currentColorType.displayName}",
-//                modifier = Modifier
-//                    .align(Alignment.TopStart) // В левый верхний угол
-//                    .padding(16.dp)
-//                    .background(Color.White.copy(alpha = 0.8f)) // Полупрозрачный фон для читаемости
-//                    .padding(horizontal = 8.dp, vertical = 4.dp),
-//                color = Color.Black,
-//                fontSize = 16.sp
-//            )
         }
-        //
-      //}
     }
 }

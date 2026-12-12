@@ -1,10 +1,6 @@
 package ru.smak.fractal05_405_2026.ui
 
-//import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.MenuBar
-
-
-
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
@@ -15,8 +11,7 @@ import ru.smak.fractal05_405_2026.domain.math.FractalType
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 
-// Меню окна (Файл / Фрактал / Правка).
-// Вызывать внутри Window { ... }: MenuBar можно создавать только там.
+
 @Composable
 fun FrameWindowScope.FractalMenuBar(
     viewModel: MainViewModel,
@@ -26,7 +21,7 @@ fun FrameWindowScope.FractalMenuBar(
     MenuBar {
         Menu("Файл") {
             Item("Открыть…", onClick = fileViewModel::openFractal)
-            Item("Сохранить…", onClick = fileViewModel::saveFractal)
+            Item("Сохранить фрактал…", onClick = fileViewModel::saveFractal)
             Separator()
             SaveFractalItem(
                 parent = window,
