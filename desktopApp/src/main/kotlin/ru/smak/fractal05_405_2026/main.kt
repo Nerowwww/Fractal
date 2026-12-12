@@ -3,6 +3,7 @@ package ru.smak.fractal05_405_2026
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBar
@@ -17,13 +18,14 @@ import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.math.FractalType
 import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.math.Mandelbrot
+import ru.smak.fractal05_405_2026.domain.plane.toViewRect
 import ru.smak.fractal05_405_2026.ui.App
 import ru.smak.fractal05_405_2026.ui.dialogs.SwingFractalFileDialogs
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
-
 import ru.smak.fractal05_405_2026.ui.viewmodels.ExcursionViewModel
+import ru.smak.fractal05_405_2026.domain.model.ViewRect
 
 fun main() = application {
     val nMax = 200
@@ -81,13 +83,15 @@ fun main() = application {
                 )
                 Menu("Формула") {
                     FractalType.entries.forEach { type ->
-                        CheckboxItem(type.displayName, checked = viewModel.currentFormulaType == type,
+                        CheckboxItem(
+                            type.displayName, checked = viewModel.currentFormulaType == type,
                             onCheckedChange = { viewModel.currentFormulaType = type })
                     }
                 }
                 Menu("Цветовая схема") {
                     ColorSchemeType.entries.forEach { type ->
-                        CheckboxItem(type.displayName, checked = viewModel.currentColorType == type,
+                        CheckboxItem(
+                            type.displayName, checked = viewModel.currentColorType == type,
                             onCheckedChange = { viewModel.currentColorType = type })
                     }
                 }
@@ -111,15 +115,15 @@ fun main() = application {
         }
 
         App(viewModel, painter)
-    }
 
-    if (showExcursionWindow) {
-        ExcursionWindow(
-            viewModel = excursionViewModel,
-            currentView = ViewModel.plane.toViewRect(),
-            onClose = {
-                showExcursionWindow = false
-            }
-        )
+        if (showExcursionWindow) {
+            ExcursionWindow(
+                viewModel = excursionViewModel,
+                currentView = viewModel.plane.toViewRect(),
+                onClose = {
+                    showExcursionWindow = false
+                }
+            )
+        }
     }
 }
