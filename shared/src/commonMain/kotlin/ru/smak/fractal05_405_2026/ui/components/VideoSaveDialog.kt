@@ -6,10 +6,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ru.smak.fractal05_405_2026.application.ExcursionSettings
-import ru.smak.fractal05_405_2026.application.FrameGenerator
-import ru.smak.fractal05_405_2026.application.VideoEncoder
-import ru.smak.fractal05_405_2026.domain.Plane
+import ru.smak.fractal05_405_2026.application.excursion.FrameGenerator
+import ru.smak.fractal05_405_2026.application.excursion.VideoEncoder
+import ru.smak.fractal05_405_2026.domain.excursion.ExcursionSettings
+import ru.smak.fractal05_405_2026.domain.plane.Plane
+
 import java.awt.Component
 import java.awt.image.BufferedImage
 import java.io.File
