@@ -156,8 +156,12 @@ class MainViewModel(
     fun openFractalAnimation() {
         // TODO: открыть окно экскурсии по фракталу
         showExcursionWindow = true
-
     }
+
+    fun closeFractalAnimation() {
+        showExcursionWindow = false
+    }
+
 
 
     fun onCanvasSizeChange(size: IntSize) {
