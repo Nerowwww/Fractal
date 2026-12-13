@@ -69,7 +69,7 @@ fun FractalMenu(
                 modifier = Modifier.height(32.dp),
             )
             DropdownMenuItem(
-                text = { Text("Сохранить как изображение…") },
+                text = { Text("Сохранить как…") },
                 onClick = { menu = false; onSaveImage() },
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                 modifier = Modifier.height(32.dp),
@@ -81,8 +81,7 @@ fun FractalMenu(
                 text = { Text("Динамическое число итераций") },
                 leadingIcon = { Checkbox(checked = dynamicIterations, onCheckedChange = null) },
                 onClick = { onDynamicIterationsChange(!dynamicIterations) },
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                modifier = Modifier.height(32.dp),
+                modifier = Modifier.height(38.dp),
             )
             DropdownMenuItem(
                 text = { Text("Формула") },
