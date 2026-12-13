@@ -43,8 +43,14 @@ class FrameGeneratorImpl(
     fun frameRenderer(
         renderer: FractalRenderer,
         nMaxProvider: (Plane) -> Int? = { null },
+    ): (Plane) -> BufferedImage = frameRenderer(renderer, nMaxProvider) { false }
+
+    fun frameRenderer(
+        renderer: FractalRenderer,
+        nMaxProvider: (Plane) -> Int?,
+        isCancelled: () -> Boolean,
     ): (Plane) -> BufferedImage = { plane ->
-        val pixels = renderer.render(plane, nMaxProvider(plane))
+        val pixels = renderer.render(plane, nMaxProvider(plane), isCancelled)
         BufferedImage(plane.width, plane.height, BufferedImage.TYPE_INT_RGB).apply {
             val destination = (raster.dataBuffer as DataBufferInt).data
             System.arraycopy(pixels, 0, destination, 0, pixels.size)
