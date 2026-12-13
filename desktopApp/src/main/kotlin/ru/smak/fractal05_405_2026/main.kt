@@ -86,7 +86,12 @@ fun main() = application {
         App(viewModel, painter)
     }
 
-    viewModel.juliaPoint?.let { c ->
-        JuliaWindow(viewModel, c, nMax, viewModel.currentFormulaType, viewModel.currentColorType)
+    val juliaPoint = viewModel.juliaPoint
+    if (juliaPoint != null) {
+        JuliaWindow(
+            c = juliaPoint,
+            config = viewModel.currentRenderConfig,
+            onClose = viewModel::closeJulia,
+        )
     }
 }

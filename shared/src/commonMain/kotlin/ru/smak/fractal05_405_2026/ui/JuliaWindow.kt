@@ -8,29 +8,28 @@ import ru.smak.fractal05_405_2026.domain.math.FractalType
 import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
 import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.math.Julia
+import ru.smak.fractal05_405_2026.domain.model.RenderConfig
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.JuliaViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 
 @Composable
 fun JuliaWindow(
-    mainViewModel: MainViewModel,
     c: Complex,
-    nMax: Int,
-    formulaType: FractalType,
-    colorType: ColorSchemeType,
+    config: RenderConfig,
+    onClose: () -> Unit,
 ) {
-    val juliaViewModel = remember(c) { JuliaViewModel(c, nMax) }
-    val juliaRenderer = remember(c, formulaType, colorType) {
+    val juliaViewModel = remember(c) { JuliaViewModel(c, config.nMax) }
+    val juliaRenderer = remember(c, config.fractalType.formula, config.rSquared) {
         FractalRenderer(
-            Julia(c, nMax, formulaType.formula),
-            colorType.colorFunction,
+            Julia(c, config.nMax, config.fractalType.formula),
+            config.colorScheme.colorFunction,
         )
     }
     val juliaPainter = remember(juliaRenderer) { ComposableFractalPainter(juliaRenderer) }
 
     Window(
-        onCloseRequest = { mainViewModel.closeJulia() },
+        onCloseRequest = onClose,
         title = "Множество Жюлиа",
     ) {
         JuliaContent(juliaViewModel, juliaPainter)

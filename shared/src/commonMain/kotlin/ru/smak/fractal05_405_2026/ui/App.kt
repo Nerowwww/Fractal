@@ -66,13 +66,7 @@ fun App(
                     }
                     if (viewModel.showSelection && !event.buttons.isPrimaryPressed) {
                         viewModel.showSelection = false
-                        viewModel.finishSelection()
-                        if (viewModel.selectionRect.isDefined) {
-                            viewModel.clearSelection()
-                        } else {
-                            viewModel.clearSelection()
-                            viewModel.openJulia(pos)
-                        }
+                        viewModel.finishSelection(pos)
                     }
                 }
                 .onPointerEvent(PointerEventType.Exit) {
@@ -88,18 +82,6 @@ fun App(
                     0.4f,
                 )
             }
-
-
-//            Text(
-//                text = "Формула: ${viewModel.currentFormulaType.displayName} | Цвет: ${viewModel.currentColorType.displayName}",
-//                modifier = Modifier
-//                    .align(Alignment.TopStart) // В левый верхний угол
-//                    .padding(16.dp)
-//                    .background(Color.White.copy(alpha = 0.8f)) // Полупрозрачный фон для читаемости
-//                    .padding(horizontal = 8.dp, vertical = 4.dp),
-//                color = Color.Black,
-//                fontSize = 16.sp
-//            )
         }
     }
 }
