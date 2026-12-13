@@ -11,7 +11,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.rememberWindowState
 import ru.smak.fractal05_405_2026.domain.plane.Plane
 import ru.smak.fractal05_405_2026.domain.plane.ViewRect
-import ru.smak.fractal05_405_2026.ui.screens.ExcursionContent
+import ru.smak.fractal05_405_2026.ui.ExcursionContent
 import ru.smak.fractal05_405_2026.ui.viewmodels.ExcursionViewModel
 import java.awt.image.BufferedImage
 import java.lang.reflect.Modifier
