@@ -2,6 +2,7 @@ package ru.smak.fractal05_405_2026.ui.viewmodels
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
@@ -40,6 +41,8 @@ class MainViewModel(
 
     // Сохраняем точное число итераций из файла до следующего перемещения/приближения.
     private var restoredNMax by mutableStateOf<Int?>(null)
+    var showExcursionWindow by mutableStateOf(false)
+
     val baseNMax: Int get() = iterationsCalculator.baseNMax
 
     fun restoreFractal(savedPlane: Plane, config: RenderConfig, baseNMax: Int, dynamicIterations: Boolean) {
@@ -61,6 +64,11 @@ class MainViewModel(
         initialXLength = 3.0,
         initialYLength = 2.0,
     )
+
+    fun toggleDynamicIterations() {
+        setDynamicIterations(!isDynamicIterationsEnabled)
+
+    }
 
     private var iterationsCalculator by mutableStateOf(createIterationsCalculator(baseNMax))
 
@@ -146,9 +154,16 @@ class MainViewModel(
         isDynamicIterationsEnabled = enabled
     }
 
-    fun toggleDynamicIterations() {
-        setDynamicIterations(!isDynamicIterationsEnabled)
+    fun openFractalAnimation() {
+        // TODO: открыть окно экскурсии по фракталу
+        showExcursionWindow = true
     }
+
+    fun closeFractalAnimation() {
+        showExcursionWindow = false
+    }
+
+
 
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
@@ -165,21 +180,34 @@ class MainViewModel(
         selectionRect = selectionRect.clear().addPoint(point)
     }
 
-    fun finishSelection() {
-        if (selectionRect.isDefined) {
-            restoredNMax = null
-            val xMin = Converter.xScrToCrt(selectionRect.topLeft!!.x, plane)
-            val yMax = Converter.yScrToCrt(selectionRect.topLeft!!.y, plane)
-            val xMax = Converter.xScrToCrt(selectionRect.bottomRight!!.x, plane)
-            val yMin = Converter.yScrToCrt(selectionRect.bottomRight!!.y, plane)
+    fun finishSelection(releasePoint: Offset? = null) {
+        val rect = selectionRect
+        selectionRect = selectionRect.clear()
+
+        val size = rect.size
+        val isClick = !rect.isDefined ||
+                (size != null && size.width < CLICK_DRAG_THRESHOLD_PX && size.height < CLICK_DRAG_THRESHOLD_PX)
+
+        if (isClick) {
+            finishUserAction()
+            if (releasePoint != null) openJulia(releasePoint)
+            return
+        }
+
+        restoredNMax = null
+        val xMin = Converter.xScrToCrt(rect.topLeft!!.x, plane)
+        val yMax = Converter.yScrToCrt(rect.topLeft!!.y, plane)
+        val xMax = Converter.xScrToCrt(rect.bottomRight!!.x, plane)
+        val yMin = Converter.yScrToCrt(rect.bottomRight!!.y, plane)
+        if (xMin != xMax && yMin != yMax) {
             basePlane = basePlane.copy(
                 xMin = xMin,
                 xMax = xMax,
                 yMin = yMin,
-                yMax = yMax)
+                yMax = yMax,
+            )
             updatePlane()
         }
-        selectionRect = selectionRect.clear()
         finishUserAction()
     }
 
@@ -222,5 +250,6 @@ class MainViewModel(
 
     private companion object {
         const val MAX_UNDO_STEPS = 100
+        const val CLICK_DRAG_THRESHOLD_PX = 5f
     }
 }
