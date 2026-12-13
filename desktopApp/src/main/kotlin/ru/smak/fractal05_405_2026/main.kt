@@ -40,7 +40,9 @@ fun main() = application {
     if (juliaPoint != null) {
         JuliaWindow(
             c = juliaPoint,
-            config = viewModel.currentRenderConfig,
+            mainConfig = viewModel.currentRenderConfig,
+            baseNMax = viewModel.baseNMax,
+            dynamicIterations = viewModel.isDynamicIterationsEnabled,
             onClose = viewModel::closeJulia,
         )
     }
