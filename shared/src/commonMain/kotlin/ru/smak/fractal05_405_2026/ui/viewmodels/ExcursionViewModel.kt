@@ -271,7 +271,8 @@ class ExcursionViewModel(
         if (count <= 1) return result
 
         val distances = DoubleArray(count - 1) { i ->
-            cameraDistance(views[i], views[i + 1]).coerceAtLeast(MIN_SEGMENT_WEIGHT)
+            val base = cameraDistance(views[i], views[i + 1]).coerceAtLeast(MIN_SEGMENT_WEIGHT)
+            if (count >= 3 && (i == 0 || i == count - 2)) base * 1.2 else base
         }
         val totalDistance = distances.sum()
 
