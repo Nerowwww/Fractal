@@ -22,6 +22,7 @@ import ru.smak.fractal05_405_2026.ui.viewmodels.ExcursionViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 import java.awt.image.BufferedImage
+import java.awt.image.DataBufferInt
 
 fun main() = application {
     val nMax = 200
@@ -73,7 +74,7 @@ fun main() = application {
                 baseNMax = baseLimit,
                 maxNMax = maxOf(4000, baseLimit),
             )
-            { framePlane ->
+            val renderFrame: (Plane) -> BufferedImage = { framePlane ->
                 val frameNMax = if (useDynamicLimit) {
                     iterationsCalculator.calculate(framePlane)
                 } else {
@@ -85,6 +86,8 @@ fun main() = application {
                     System.arraycopy(pixels, 0, destination, 0, pixels.size)
                 }
             }
+            renderFrame
+
         }
 
         FractalMenuBar(viewModel, fileViewModel, renderer)
