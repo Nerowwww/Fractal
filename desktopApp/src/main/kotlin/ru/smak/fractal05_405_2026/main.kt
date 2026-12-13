@@ -1,14 +1,8 @@
 package ru.smak.fractal05_405_2026
-
+import ru.smak.fractal05_405_2026.ui.FractalMenuBar
 import androidx.compose.runtime.remember
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyShortcut
-import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import ru.smak.fractal05_405_2026.ui.SaveFractalItem
-import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
-import ru.smak.fractal05_405_2026.domain.math.FractalType
 import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.math.Mandelbrot
 import ru.smak.fractal05_405_2026.ui.App
@@ -38,51 +32,7 @@ fun main() = application {
         val fileViewModel = remember(viewModel, window) {
             FractalFileViewModel(viewModel, SwingFractalFileDialogs(window))
         }
-
-        MenuBar {
-            Menu("Файл") {
-                Item("Открыть…", onClick = fileViewModel::openFractal)
-                Item("Сохранить…", onClick = fileViewModel::saveFractal)
-                Separator()
-                SaveFractalItem(
-                    parent = window,
-                    getPlane = { viewModel.plane },
-                    renderer = renderer,
-                    getNMax = { viewModel.currentNMax },
-                )
-            }
-
-            Menu("Фрактал") {
-                CheckboxItem(
-                    text = "Динамическое число итераций",
-                    checked = viewModel.isDynamicIterationsEnabled,
-                    onCheckedChange = { viewModel.setDynamicIterations(it) },
-                )
-                Menu("Формула") {
-                    FractalType.entries.forEach { type ->
-                        CheckboxItem(type.displayName, checked = viewModel.currentFormulaType == type,
-                            onCheckedChange = { viewModel.currentFormulaType = type })
-                    }
-                }
-                Menu("Цветовая схема") {
-                    ColorSchemeType.entries.forEach { type ->
-                        CheckboxItem(type.displayName, checked = viewModel.currentColorType == type,
-                            onCheckedChange = { viewModel.currentColorType = type })
-                    }
-                }
-            }
-
-            Menu("Правка") {
-                Item(
-                    text = "Отменить действие",
-                    onClick = { viewModel.undo() },
-                    shortcut = KeyShortcut(Key.Z, ctrl = true),
-                    enabled = viewModel.canUndo,
-                )
-            }
-
-        }
-
+        FractalMenuBar(viewModel, fileViewModel, renderer)
         App(viewModel, painter)
     }
 
