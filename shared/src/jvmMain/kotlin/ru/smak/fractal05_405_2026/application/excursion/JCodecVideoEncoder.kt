@@ -52,7 +52,7 @@ class JCodecVideoEncoder : VideoEncoder {
                     }
 
                     val rgbFrame = ensureRgbImage(frame)
-                    encoder.encodeImage(frame)
+                    encoder.encodeImage(rgbFrame)
                     encodedFrames++
                 }
 
