@@ -22,6 +22,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             api(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
