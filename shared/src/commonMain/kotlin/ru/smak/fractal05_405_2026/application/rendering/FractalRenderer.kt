@@ -5,7 +5,7 @@ import ru.smak.fractal05_405_2026.domain.math.AlgebraicFractal
 import ru.smak.fractal05_405_2026.domain.math.Complex
 import ru.smak.fractal05_405_2026.domain.plane.Converter
 import ru.smak.fractal05_405_2026.domain.plane.Plane
-import kotlin.concurrent.thread
+import java.util.stream.IntStream
 
 class FractalRenderer(
     private val fractal: AlgebraicFractal,
@@ -18,27 +18,20 @@ class FractalRenderer(
         require(width > 0 && height > 0)
 
         val pixels = IntArray(width * height)
-        val threadCount = minOf(
-            Runtime.getRuntime().availableProcessors().coerceAtLeast(1),
-            height
-        )
-        (0..<threadCount).map { t ->
-            thread {
-                for (y in t..<height step threadCount) {
-                    val yC = Converter.yScrToCrt(y.toFloat(), plane)
-                    for (x in 0..<width) {
-                        val xC = Converter.xScrToCrt(x.toFloat(), plane)
-                        val point = Complex(xC, yC)
-                        val value = if (nMax != null) {
-                            fractal.isInSet(point, nMax)
-                        } else {
-                            fractal.isInSet(point)
-                        }
-                        pixels[y * width + x] = colorScheme(value)
-                    }
+        // Parallel streams reuse JVM workers instead of starting new threads per frame.
+        IntStream.range(0, height).parallel().forEach { y ->
+            val yC = Converter.yScrToCrt(y.toFloat(), plane)
+            for (x in 0 until width) {
+                val xC = Converter.xScrToCrt(x.toFloat(), plane)
+                val point = Complex(xC, yC)
+                val value = if (nMax != null) {
+                    fractal.isInSet(point, nMax)
+                } else {
+                    fractal.isInSet(point)
                 }
+                pixels[y * width + x] = colorScheme(value)
             }
-        }.forEach { it.join() }
+        }
         return pixels
     }
 
