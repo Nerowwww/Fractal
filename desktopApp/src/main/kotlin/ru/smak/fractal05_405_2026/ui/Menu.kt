@@ -26,7 +26,7 @@ fun FrameWindowScope.FractalMenuBar(
     MenuBar {
         Menu("Файл") {
             Item("Открыть…", onClick = fileViewModel::openFractal)
-            Item("Сохранить…", onClick = fileViewModel::saveFractal)
+            Item("Сохранить фрактал…", onClick = fileViewModel::saveFractal)
             Separator()
             SaveFractalItem(
                 parent = window,
@@ -35,7 +35,7 @@ fun FrameWindowScope.FractalMenuBar(
                 getNMax = { viewModel.currentNMax },
             )
         }
-        
+
         Menu("Фрактал") {
             CheckboxItem(
                 text = "Динамическое число итераций",
