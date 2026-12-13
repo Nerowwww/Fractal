@@ -62,6 +62,10 @@ class MainViewModel(
         initialYLength = 2.0,
     )
 
+    fun toggleDynamicIterations() {
+        isDynamicIterationsEnabled = !isDynamicIterationsEnabled
+    }
+
     private var iterationsCalculator by mutableStateOf(createIterationsCalculator(baseNMax))
 
     var isDynamicIterationsEnabled by mutableStateOf(true)
@@ -146,9 +150,10 @@ class MainViewModel(
         isDynamicIterationsEnabled = enabled
     }
 
-    fun toggleDynamicIterations() {
-        setDynamicIterations(!isDynamicIterationsEnabled)
+    fun openFractalAnimation() {
+        // TODO: открыть окно экскурсии по фракталу
     }
+
 
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
@@ -165,21 +170,34 @@ class MainViewModel(
         selectionRect = selectionRect.clear().addPoint(point)
     }
 
-    fun finishSelection() {
-        if (selectionRect.isDefined) {
-            restoredNMax = null
-            val xMin = Converter.xScrToCrt(selectionRect.topLeft!!.x, plane)
-            val yMax = Converter.yScrToCrt(selectionRect.topLeft!!.y, plane)
-            val xMax = Converter.xScrToCrt(selectionRect.bottomRight!!.x, plane)
-            val yMin = Converter.yScrToCrt(selectionRect.bottomRight!!.y, plane)
+    fun finishSelection(releasePoint: Offset? = null) {
+        val rect = selectionRect
+        selectionRect = selectionRect.clear()
+
+        val size = rect.size
+        val isClick = !rect.isDefined ||
+                (size != null && size.width < CLICK_DRAG_THRESHOLD_PX && size.height < CLICK_DRAG_THRESHOLD_PX)
+
+        if (isClick) {
+            finishUserAction()
+            if (releasePoint != null) openJulia(releasePoint)
+            return
+        }
+
+        restoredNMax = null
+        val xMin = Converter.xScrToCrt(rect.topLeft!!.x, plane)
+        val yMax = Converter.yScrToCrt(rect.topLeft!!.y, plane)
+        val xMax = Converter.xScrToCrt(rect.bottomRight!!.x, plane)
+        val yMin = Converter.yScrToCrt(rect.bottomRight!!.y, plane)
+        if (xMin != xMax && yMin != yMax) {
             basePlane = basePlane.copy(
                 xMin = xMin,
                 xMax = xMax,
                 yMin = yMin,
-                yMax = yMax)
+                yMax = yMax,
+            )
             updatePlane()
         }
-        selectionRect = selectionRect.clear()
         finishUserAction()
     }
 
@@ -222,5 +240,6 @@ class MainViewModel(
 
     private companion object {
         const val MAX_UNDO_STEPS = 100
+        const val CLICK_DRAG_THRESHOLD_PX = 5f
     }
 }
