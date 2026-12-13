@@ -66,7 +66,8 @@ class MainViewModel(
     )
 
     fun toggleDynamicIterations() {
-        isDynamicIterationsEnabled = !isDynamicIterationsEnabled
+        setDynamicIterations(!isDynamicIterationsEnabled)
+
     }
 
     private var iterationsCalculator by mutableStateOf(createIterationsCalculator(baseNMax))

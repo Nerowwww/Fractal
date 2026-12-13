@@ -1,27 +1,27 @@
 package ru.smak.fractal05_405_2026
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import ru.smak.fractal05_405_2026.application.excursion.FrameGeneratorImpl
 import ru.smak.fractal05_405_2026.application.excursion.JCodecVideoEncoder
+import ru.smak.fractal05_405_2026.domain.math.DynamicIterationsCalculator
 import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.math.Mandelbrot
+import ru.smak.fractal05_405_2026.domain.plane.Plane
+import ru.smak.fractal05_405_2026.domain.plane.ViewRect
 import ru.smak.fractal05_405_2026.ui.App
+import ru.smak.fractal05_405_2026.ui.ExcursionWindow
 import ru.smak.fractal05_405_2026.ui.FractalMenuBar
 import ru.smak.fractal05_405_2026.ui.JuliaWindow
 import ru.smak.fractal05_405_2026.ui.dialogs.SwingFractalFileDialogs
 import ru.smak.fractal05_405_2026.ui.dialogs.SwingVideoExportDialogs
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
-import ru.smak.fractal05_405_2026.ui.screens.ExcursionWindow
 import ru.smak.fractal05_405_2026.ui.viewmodels.ExcursionViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 import java.awt.image.BufferedImage
-import ru.smak.fractal05_405_2026.domain.plane.ViewRect as ExcursionViewRect
 
 fun main() = application {
     val nMax = 200
@@ -46,67 +46,63 @@ fun main() = application {
         val fileViewModel = remember(viewModel, window) {
             FractalFileViewModel(viewModel, SwingFractalFileDialogs(window))
         }
+        val frameGenerator = remember { FrameGeneratorImpl() }
 
         // ViewModel новой экскурсии
         val excursionViewModel = remember(window) {
             ExcursionViewModel(
-                frameGenerator = FrameGeneratorImpl(),
+                frameGenerator = frameGenerator,
                 encoder = JCodecVideoEncoder(),
                 dialogs = SwingVideoExportDialogs(window),
             )
         }
 
-        // Адаптер: превращает результат FractalRenderer
-        // в BufferedImage, который нужен видеогенератору.
-        val renderExcursionFrame: (ru.smak.fractal05_405_2026.domain.plane.Plane) -> BufferedImage =
+        DisposableEffect(excursionViewModel) {
+            onDispose { excursionViewModel.dispose() }
+        }
+
+        val createExcursionRenderer: () -> (Plane) -> BufferedImage = {
+            val exportConfig = viewModel.currentRenderConfig
+            val baseLimit = viewModel.baseNMax
+            val useDynamicLimit = viewModel.isDynamicIterationsEnabled
+            val exportRenderer = FractalRenderer(
+                Mandelbrot(exportConfig.nMax, exportConfig.fractalType.formula, exportConfig.rSquared),
+                exportConfig.colorScheme.colorFunction,
+            )
+            val iterationsCalculator = DynamicIterationsCalculator(
+                baseNMax = baseLimit,
+                maxNMax = maxOf(4000, baseLimit),
+            )
             { framePlane ->
-
-                val pixels = renderer.render(framePlane)
-
-                BufferedImage(
-                    framePlane.width,
-                    framePlane.height,
-                    BufferedImage.TYPE_INT_RGB,
-                ).apply {
-                    setRGB(
-                        0,
-                        0,
-                        width,
-                        height,
-                        pixels,
-                        0,
-                        width,
-                    )
+                val frameNMax = if (useDynamicLimit) {
+                    iterationsCalculator.calculate(framePlane)
+                } else {
+                    baseLimit
+                }
+                val pixels = exportRenderer.render(framePlane, frameNMax)
+                BufferedImage(framePlane.width, framePlane.height, BufferedImage.TYPE_INT_RGB).apply {
+                    val destination = (raster.dataBuffer as DataBufferInt).data
+                    System.arraycopy(pixels, 0, destination, 0, pixels.size)
                 }
             }
+        }
 
-
-        // Основное окно фрактала
         FractalMenuBar(viewModel, fileViewModel, renderer)
         App(viewModel, painter)
 
-        // Отдельное окно экскурсии
-        if (viewModel.showExcursionWindow == true) {
+        if (viewModel.showExcursionWindow) {
             ExcursionWindow(
                 viewModel = excursionViewModel,
-
-                // Преобразуем ViewRect из Plane
-                // в тип, который использует новая экскурсия.
-                currentView =  ExcursionViewRect(
-                    xMin = viewModel.plane.xMin,
-                    xMax = viewModel.plane.xMax,
-                    yMin = viewModel.plane.yMin,
-                    yMax = viewModel.plane.yMax,
-                ),
-
-                renderFrame = renderExcursionFrame,
-
-                onClose = {
-                    viewModel.showExcursionWindow = false
+                currentView = {
+                    val current = viewModel.plane
+                    ViewRect(current.xMin, current.xMax, current.yMin, current.yMax)
                 },
+                createFrameRenderer = createExcursionRenderer,
+                onClose = viewModel::closeFractalAnimation,
             )
         }
     }
+
 
     val juliaPoint = viewModel.juliaPoint
     if (juliaPoint != null) {

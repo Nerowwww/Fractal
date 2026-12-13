@@ -32,7 +32,7 @@ class ExcursionViewModel(
     private var nextId = 1L
     private var job: Job? = null
 
-    private val keyframes: List<ExcursionKeyframeItem> get() = _keyframes
+    val keyframes: List<ExcursionKeyframeItem> get() = _keyframes
 
     var selectedIndex by mutableIntStateOf(-1)
         private set
@@ -225,6 +225,16 @@ class ExcursionViewModel(
     override fun onCleared() {
         dispose()
         super.onCleared()
+    }
+
+    fun clear() {
+        if (isRunning) return
+
+        _keyframes.clear()
+        selectedIndex = -1
+        error = null
+        progress = 0f
+        status = "Ожидание"
     }
 
     private fun buildSettings(): ExcursionSettings? {
