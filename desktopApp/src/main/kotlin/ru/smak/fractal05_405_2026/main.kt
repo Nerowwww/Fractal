@@ -27,9 +27,6 @@ import java.awt.image.DataBufferInt
 fun main() = application {
     val nMax = 200
     val rSquared = 4.0
-//    var showExcursionWindow by remember {
-//        mutableStateOf(false)
-//    }
     val viewModel = remember { MainViewModel(nMax) }
 
     Window(
@@ -110,7 +107,7 @@ fun main() = application {
     val juliaPoint = viewModel.juliaPoint
     if (juliaPoint != null) {
         JuliaWindow(
-            c = juliaPoint,
+            juliaPoint,
             mainConfig = viewModel.currentRenderConfig,
             baseNMax = viewModel.baseNMax,
             dynamicIterations = viewModel.isDynamicIterationsEnabled,

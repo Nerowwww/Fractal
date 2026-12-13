@@ -10,6 +10,9 @@ import ru.smak.fractal05_405_2026.domain.plane.Plane
 import ru.smak.fractal05_405_2026.domain.plane.ViewRect
 import ru.smak.fractal05_405_2026.ui.dialogs.VideoExportDialogs
 import java.awt.image.BufferedImage
+import kotlin.math.hypot
+import kotlin.math.ln
+import kotlin.math.roundToLong
 
 
 data class ExcursionKeyframeItem(
@@ -245,10 +248,11 @@ class ExcursionViewModel(
         val height = heightText.toIntOrNull() ?: return null
 
         val durationMs = durationSeconds * 1000L
-        val lastIndex = _keyframes.lastIndex
+        val times = computeProportionalTimes(_keyframes.map { it.view }, durationMs)
+        //val lastIndex = _keyframes.lastIndex
         val keys = _keyframes.mapIndexed { index, item ->
             Keyframe(
-                timeMs = durationMs * index / lastIndex,
+                timeMs = times[index],
                 view = item.view,
             )
         }
@@ -260,6 +264,46 @@ class ExcursionViewModel(
             height = height,
             easing = SmoothStepEasing,
         )
+    }
+    private fun computeProportionalTimes(views: List<ViewRect>, durationMs: Long): LongArray {
+        val count = views.size
+        val result = LongArray(count)
+        if (count <= 1) return result
+
+        val distances = DoubleArray(count - 1) { i ->
+            cameraDistance(views[i], views[i + 1]).coerceAtLeast(MIN_SEGMENT_WEIGHT)
+        }
+        val totalDistance = distances.sum()
+
+        result[0] = 0L
+        result[count - 1] = durationMs
+
+        var accumulated = 0.0
+        for (i in 1 until count - 1) {
+            accumulated += distances[i - 1]
+            val rawTime = (durationMs * (accumulated / totalDistance)).roundToLong()
+            // Гарантируем строгое возрастание timeMs (требование ExcursionTimeline)
+            val minAllowed = result[i - 1] + 1L
+            val maxAllowed = durationMs - (count - 1 - i)
+            result[i] = rawTime.coerceIn(minAllowed, maxAllowed)
+        }
+        return result
+    }
+
+    private fun cameraDistance(a: ViewRect, b: ViewRect): Double {
+        fun axis(from: Double, to: Double, shift: Double): Double {
+            val zoom = ln(to) - ln(from)
+            val span = if (zoom == 0.0) from else (to - from) / zoom
+            return hypot(shift / span, zoom)
+        }
+
+        val x = axis(a.spanX, b.spanX, b.centerX - a.centerX)
+        val y = axis(a.spanY, b.spanY, b.centerY - a.centerY)
+        return hypot(x, y)
+    }
+
+    private companion object {
+        const val MIN_SEGMENT_WEIGHT = 0.1
     }
 
     private fun filterDigits(input: String, maxLength: Int): String =
