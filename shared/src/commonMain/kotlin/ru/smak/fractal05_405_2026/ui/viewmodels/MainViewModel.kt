@@ -34,13 +34,23 @@ class MainViewModel(
 
     fun setDynamicIterations(enabled: Boolean) = applyDynamicIterations(enabled)
     fun toggleDynamicIterations() = applyDynamicIterations(!isDynamicIterationsEnabled)
+    // Сохраняем точное число итераций из файла до следующего перемещения/приближения.
+    var showExcursionWindow by mutableStateOf(false)
+
+
 
     fun restoreFractal(savedPlane: Plane, config: RenderConfig, baseNMax: Int, dynamicIterations: Boolean) {
         applyRestoredFractal(savedPlane, config, baseNMax, dynamicIterations)
     }
     fun openFractalAnimation() {
         // TODO: открыть окно экскурсии по фракталу
+        showExcursionWindow = true
     }
+
+    fun closeFractalAnimation() {
+        showExcursionWindow = false
+    }
+
 
 
     fun openJulia(point: Offset) {
