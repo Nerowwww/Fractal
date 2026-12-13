@@ -43,7 +43,6 @@ class MainViewModel(
         applyRestoredFractal(savedPlane, config, baseNMax, dynamicIterations)
     }
     fun openFractalAnimation() {
-        // TODO: открыть окно экскурсии по фракталу
         showExcursionWindow = true
     }
 

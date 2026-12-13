@@ -45,7 +45,7 @@ class FractalFileTest {
             val source = MainViewModel()
             source.restoreFractal(Plane(-1.5, 0.5, -0.75, 0.75), RenderConfig(350, 9.0, formula, color), 200, true)
             val dialogs = TestDialogs().apply { saveFile = file }
-            FractalFileViewModel(source, dialogs).saveFractal()
+            FractalFileViewModel(source, dialogs, FractalFile).saveFractal()
             assertTrue(dialogs.errors.isEmpty())
 
             val target = MainViewModel()
@@ -53,7 +53,7 @@ class FractalFileTest {
             target.showSelection = true
             target.addSelectionPoint(Offset(1f, 1f))
             dialogs.openFile = file
-            FractalFileViewModel(target, dialogs).openFractal()
+            FractalFileViewModel(target, dialogs, FractalFile).openFractal()
             assertTrue(dialogs.errors.isEmpty())
             assertEquals(source.currentRenderConfig, target.currentRenderConfig)
             assertEquals(source.isDynamicIterationsEnabled, target.isDynamicIterationsEnabled)
@@ -141,7 +141,7 @@ class FractalFileTest {
             )) {
                 file.writeText(badText)
                 val dialogs = TestDialogs().apply { openFile = file }
-                FractalFileViewModel(model, dialogs).openFractal()
+                FractalFileViewModel(model, dialogs, FractalFile).openFractal()
                 assertEquals(1, dialogs.errors.size)
                 assertEquals(before, model.currentRenderConfig)
                 assertEquals(plane, model.plane)
@@ -154,7 +154,7 @@ class FractalFileTest {
         val model = MainViewModel()
         val before = model.currentRenderConfig
         val dialogs = TestDialogs()
-        val actions = FractalFileViewModel(model, dialogs)
+        val actions = FractalFileViewModel(model, dialogs, FractalFile)
         actions.openFractal()
         actions.saveFractal()
         assertEquals(before, model.currentRenderConfig)
@@ -176,7 +176,7 @@ class FractalFileTest {
                 saveFile = File(folder, "example")
                 overwrite = false
             }
-            val actions = FractalFileViewModel(MainViewModel(), dialogs)
+            val actions = FractalFileViewModel(MainViewModel(), dialogs, FractalFile)
             actions.saveFractal()
             assertEquals(file, dialogs.confirmedFile)
             assertEquals("original", file.readText())

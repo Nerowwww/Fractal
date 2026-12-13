@@ -1,4 +1,4 @@
-package ru.smak.fractal05_405_2026.ui.screens
+package ru.smak.fractal05_405_2026.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
