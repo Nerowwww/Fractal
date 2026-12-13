@@ -15,8 +15,6 @@ import ru.smak.fractal05_405_2026.domain.math.FractalType
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 
-// Меню окна (Файл / Фрактал / Правка).
-// Вызывать внутри Window { ... }: MenuBar можно создавать только там.
 @Composable
 fun FrameWindowScope.FractalMenuBar(
     viewModel: MainViewModel,
