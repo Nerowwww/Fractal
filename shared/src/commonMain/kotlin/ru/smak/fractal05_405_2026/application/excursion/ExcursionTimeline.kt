@@ -174,65 +174,182 @@ class ExcursionTimeline(
             (position - positions[left]).toDouble() /
                     (positions[right] - positions[left])
 
-        // Выбор функции плавности с учётом соседних кадров
-        val curve = if (easing === SmoothStepEasing) {
-            SmoothStepEasing.forSegment(
-                speed(left - 1, positions),
-                speed(left, positions),
-                speed(right, positions)
+        val start = keys[left].view
+        val end = keys[right].view
+
+        if (easing !== SmoothStepEasing ||
+            interpolator !is SmoothCameraInterpolator ||
+            keys.size == 2 || start == end
+        ) {
+            return interpolator.interpolate(
+                start, end, progress, easing
             )
-        } else {
-            easing
         }
 
-        // Вычисляем промежуточные координаты и масштаб
-        return interpolator.interpolate(
-            keys[left].view,
-            keys[right].view,
-            progress,
-            curve
+        val prev = motion(left - 1, positions)
+        val cur = motion(left, positions)
+        val next = motion(right, positions)
+        val t = progress
+
+        // Плавный старт и завершение движения
+        if ((prev.speed == 0.0 && t <= 0.5) ||
+            (next.speed == 0.0 && t >= 0.5)
+        ) {
+            val curve = SmoothStepEasing.forSegment(
+                prev.speed, cur.speed, next.speed
+            )
+
+            return interpolator.interpolate(
+                start, end, t, curve
+            )
+        }
+
+        // Базис Эрмита для плавного перехода
+        // между соседними участками траектории
+        fun weight(u: Double, neighbor: Motion): Double {
+
+            if (neighbor.speed == 0.0) return 0.0
+
+            val v = u * cur.dt / minOf(cur.dt, neighbor.dt)
+
+            if (prev.speed == 0.0 || next.speed == 0.0) {
+                val d = (1.0 - 2.0 * v).coerceAtLeast(0.0)
+
+                return u * d * d * d * (1.0 + 4.0 * v)
+            }
+
+            val d = (1.0 - v).coerceAtLeast(0.0)
+
+            return u * d * d
+        }
+
+        val w0 = weight(t, prev)
+        val w1 = -weight(1.0 - t, next)
+
+        // Согласование скорости масштабирования
+        fun slope(a: Double, b: Double): Double = when {
+            a == 0.0 -> 1.0
+            a * b <= 0.0 -> 0.0
+            else -> 2.0 * b / (a + b)
+        }
+
+        fun view(s0: Double, s1: Double): ViewRect {
+
+            val u = t + (s0 - 1.0) * w0 +
+                    (s1 - 1.0) * w1
+
+            return interpolator.interpolate(
+                start, end, u, linear
+            )
+        }
+
+        val x0 = slope(cur.zx, prev.zx)
+        val x1 = slope(cur.zx, next.zx)
+
+        val y0 = slope(cur.zy, prev.zy)
+        val y1 = slope(cur.zy, next.zy)
+
+        val x = view(x0, x1)
+
+        val y = if (x0 == y0 && x1 == y1) {
+            x
+        } else {
+            view(y0, y1)
+        }
+
+        // Общая касательная для движения камеры
+        // по обе стороны ключевого кадра
+        fun shift(
+            a: Double,
+            b: Double,
+            c: Double,
+            s0: Double,
+            s1: Double
+        ): Double {
+
+            val v0 = (a * cur.speed + b * prev.speed) /
+                    (prev.speed + cur.speed)
+
+            val v1 = (b * next.speed + c * cur.speed) /
+                    (cur.speed + next.speed)
+
+            return cur.dt * (
+                    (v0 - b * s0) * w0 +
+                            (v1 - b * s1) * w1
+                    )
+        }
+
+        // Плавное изменение координат камеры
+        val dx = x.spanX * shift(
+            prev.x, cur.x, next.x, x0, x1
+        )
+
+        val dy = y.spanY * shift(
+            prev.y, cur.y, next.y, y0, y1
+        )
+
+        return ViewRect(
+            x.xMin + dx,
+            x.xMax + dx,
+            y.yMin + dy,
+            y.yMax + dy
         )
     }
 
-    // Расчёт скорости движения камеры
-    private fun speed(i: Int, positions: LongArray): Double {
+    private val linear =
+        object : ru.smak.fractal05_405_2026.domain.excursion.Easing {
+            override fun ease(t: Double) = t
+        }
 
-        if (i !in 0 until keys.lastIndex) return 0.0
+    // Параметры движения камеры
+    private data class Motion(
+        val dt: Double,
+        val x: Double,
+        val y: Double,
+        val zx: Double,
+        val zy: Double
+    ) {
+        val speed = hypot(hypot(x, y), hypot(zx, zy))
+    }
+
+    // Расчёт скорости перемещения и масштабирования
+    private fun motion(
+        i: Int,
+        positions: LongArray
+    ): Motion {
+
+        if (i !in 0 until keys.lastIndex) {
+            return Motion(0.0, 0.0, 0.0, 0.0, 0.0)
+        }
 
         val a = keys[i].view
         val b = keys[i + 1].view
 
-        fun axis(
+        val dt = (positions[i + 1] - positions[i]).toDouble()
+
+        val zx = ln(b.spanX) - ln(a.spanX)
+        val zy = ln(b.spanY) - ln(a.spanY)
+
+        fun span(
             from: Double,
             to: Double,
-            shift: Double
-        ): Double {
-
-            // Изменение масштаба
-            val zoom = ln(to) - ln(from)
-
-            // Логарифмическое среднее размеров области
-            val span = if (zoom == 0.0) {
-                from
-            } else {
-                (to - from) / zoom
-            }
-
-            return hypot(shift / span, zoom)
+            zoom: Double
+        ) = if (zoom == 0.0) {
+            from
+        } else {
+            (to - from) / zoom
         }
 
-        val x = axis(
-            a.spanX,
-            b.spanX,
-            b.centerX - a.centerX
-        )
+        return Motion(
+            dt,
+            (b.centerX - a.centerX) /
+                    span(a.spanX, b.spanX, zx) / dt,
 
-        val y = axis(
-            a.spanY,
-            b.spanY,
-            b.centerY - a.centerY
-        )
+            (b.centerY - a.centerY) /
+                    span(a.spanY, b.spanY, zy) / dt,
 
-        return hypot(x, y) / (positions[i + 1] - positions[i])
+            zx / dt,
+            zy / dt
+        )
     }
 }

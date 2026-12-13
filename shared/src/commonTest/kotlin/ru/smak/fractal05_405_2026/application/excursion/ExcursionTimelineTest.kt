@@ -259,28 +259,36 @@ class ExcursionTimelineTest {
 
         invalid(settings.copy(keyframes = emptyList()))
 
-        invalid(settings.copy(
-            keyframes = listOf(
-                Keyframe(0, start),
-                Keyframe(0, zoom)
+        invalid(
+            settings.copy(
+                keyframes = listOf(
+                    Keyframe(0, start),
+                    Keyframe(0, zoom)
+                )
             )
-        ))
+        )
 
-        invalid(settings.copy(
-            keyframes = settings.keyframes.reversed()
-        ))
-
-        invalid(settings.copy(
-            keyframes = listOf(
-                Keyframe(0, start.copy(yMax = -1.0))
+        invalid(
+            settings.copy(
+                keyframes = settings.keyframes.reversed()
             )
-        ))
+        )
 
-        invalid(settings.copy(
-            keyframes = listOf(
-                Keyframe(0, start.copy(xMin = Double.NaN))
+        invalid(
+            settings.copy(
+                keyframes = listOf(
+                    Keyframe(0, start.copy(yMax = -1.0))
+                )
             )
-        ))
+        )
+
+        invalid(
+            settings.copy(
+                keyframes = listOf(
+                    Keyframe(0, start.copy(xMin = Double.NaN))
+                )
+            )
+        )
 
         invalid(settings.copy(durationMs = 1500))
         invalid(settings.copy(durationMs = 0))
@@ -397,5 +405,194 @@ class ExcursionTimelineTest {
 
         // Проверяем сохранение специально заданной паузы
         assertEquals(end, timeline.viewAtTime(1600))
+    }
+
+    // 14. Проверка плавного поворота камеры
+    @Test
+    fun rightAngleTurnHasOneTangent() {
+
+        val corner = ViewRect(-1.0, 2.0, -1.0, 1.0)
+        val end = ViewRect(-1.0, 2.0, 0.0, 2.0)
+
+        val keys = listOf(
+            Keyframe(0, start),
+            Keyframe(1000, corner),
+            Keyframe(2000, end)
+        )
+
+        val t = ExcursionTimeline(
+            settings.copy(
+                keyframes = keys,
+                durationMs = 2100
+            )
+        )
+
+        assertEquals(corner, t.viewAtFrame(30))
+
+        val a = t.viewAtFrame(29)
+        val b = t.viewAtFrame(31)
+
+        val dx1 = corner.centerX - a.centerX
+        val dy1 = corner.centerY - a.centerY
+
+        val dx2 = b.centerX - corner.centerX
+        val dy2 = b.centerY - corner.centerY
+
+        val cosine = (dx1 * dx2 + dy1 * dy2) /
+                (kotlin.math.hypot(dx1, dy1) *
+                        kotlin.math.hypot(dx2, dy2))
+
+        assertTrue(cosine > 0.95, "cos = $cosine")
+        assertTrue(dx1 > 0.005 && dy2 > 0.005)
+
+        assertEquals(a.spanX, b.spanX, 1e-12)
+    }
+
+    // 15. Проверка плавной смены направления зума
+    @Test
+    fun zoomReversalSlowsDownAtExtremum() {
+
+        val keys = listOf(
+            Keyframe(0, start),
+            Keyframe(1000, zoom),
+            Keyframe(2000, start)
+        )
+
+        val t = ExcursionTimeline(
+            settings.copy(
+                keyframes = keys,
+                durationMs = 2100
+            )
+        )
+
+        assertEquals(zoom, t.viewAtFrame(30))
+
+        val ratio = t.viewAtFrame(29).spanX / zoom.spanX
+
+        assertTrue(
+            ratio > 1.0 && ratio < 1.01,
+            "ratio = $ratio"
+        )
+
+        assertEquals(
+            ratio,
+            t.viewAtFrame(31).spanX / zoom.spanX,
+            1e-10
+        )
+
+        for (frame in 0..60) {
+
+            val view = t.viewAtFrame(frame)
+
+            assertTrue(
+                view.spanX in zoom.spanX..start.spanX
+            )
+
+            assertEquals(
+                zoom.centerX,
+                view.centerX,
+                1e-12
+            )
+        }
+    }
+
+    // 16. Проверка перехода от движения к приближению
+    @Test
+    fun panToZoomAtUnevenTimesKeepsVelocityContinuous() {
+
+        val left = ViewRect(-3.0, 0.0, -1.0, 1.0)
+
+        val keys = listOf(
+            Keyframe(0, left),
+            Keyframe(800, start),
+            Keyframe(2000, zoom)
+        )
+
+        val t = ExcursionTimeline(
+            settings.copy(keyframes = keys)
+        )
+
+        val a = t.viewAtTime(799)
+        val b = t.viewAtTime(801)
+
+        val dx1 = (start.centerX - a.centerX) * 1000
+        val dx2 = (b.centerX - start.centerX) * 1000
+
+        assertEquals(dx1, dx2, 0.03)
+        assertTrue(dx1 > 0.01)
+
+        assertEquals(
+            a.spanX - start.spanX,
+            start.spanX - b.spanX,
+            0.00005
+        )
+    }
+
+    // 17. Проверка плавности поворота во время приближения
+    @Test
+    fun horizontalTurnDuringZoomIsGradual() {
+
+        fun key(
+            ms: Long,
+            x: Double,
+            y: Double,
+            w: Double
+        ): Keyframe {
+
+            val h = w * 9.0 / 16.0
+
+            return Keyframe(
+                ms,
+                ViewRect(
+                    x - w / 2,
+                    x + w / 2,
+                    y - h / 2,
+                    y + h / 2
+                )
+            )
+        }
+
+        val keys = listOf(
+            key(0, -0.731093, 0.181582, 0.082227),
+            key(767, -0.736439, 0.181631, 0.030463),
+            key(1600, -0.741373, 0.183490, 0.010526),
+            key(2600, -0.740622, 0.183544, 0.002865),
+            key(3300, -0.740565, 0.183464, 0.001144)
+        )
+
+        val camera = ExcursionTimeline(
+            settings.copy(
+                keyframes = keys,
+                durationMs = 3400
+            )
+        )
+
+        assertEquals(
+            keys[2].view,
+            camera.viewAtFrame(48)
+        )
+
+        val steps = (39..58).map { frame ->
+
+            val a = camera.viewAtFrame(frame - 1)
+            val b = camera.viewAtFrame(frame)
+
+            assertTrue(b.spanX < a.spanX)
+
+            (a.centerX - b.centerX) *
+                    settings.width / b.spanX
+        }
+
+        assertTrue(
+            steps.first() > 0 && steps.last() < 0
+        )
+
+        for ((a, b) in steps.zipWithNext()) {
+
+            assertTrue(
+                kotlin.math.abs(b - a) < 3.0,
+                "Рывок по X: $a -> $b"
+            )
+        }
     }
 }
