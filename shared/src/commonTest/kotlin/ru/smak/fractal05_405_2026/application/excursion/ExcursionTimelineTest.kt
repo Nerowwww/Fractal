@@ -297,4 +297,105 @@ class ExcursionTimelineTest {
             timeline.viewAtFrame(timeline.frameCount)
         }
     }
+
+    // 11. Проверка отсутствия остановки при перемещении
+    @Test
+    fun panDoesNotStopAtMiddleKey() {
+
+        val end = ViewRect(0.0, 3.0, 3.0, 5.0)
+
+        val keys = listOf(
+            Keyframe(0, start),
+            Keyframe(1000, shifted),
+            Keyframe(2000, end)
+        )
+
+        val timeline = ExcursionTimeline(
+            settings.copy(
+                keyframes = keys,
+                durationMs = 2100
+            )
+        )
+
+        assertEquals(shifted, timeline.viewAtFrame(30))
+
+        val step = 1.0 / settings.fps
+
+        assertEquals(
+            step,
+            shifted.centerX - timeline.viewAtFrame(29).centerX,
+            1e-10
+        )
+
+        assertEquals(
+            step,
+            timeline.viewAtFrame(31).centerX - shifted.centerX,
+            1e-10
+        )
+
+        assertEquals(
+            0.001,
+            timeline.viewAtTime(1001).centerX - shifted.centerX,
+            1e-10
+        )
+    }
+
+    // 12. Проверка отсутствия остановки при масштабировании
+    @Test
+    fun zoomDoesNotStopAtMiddleKey() {
+
+        val end = ViewRect(
+            -0.6875, -0.3125, -0.125, 0.125
+        )
+
+        val keys = listOf(
+            Keyframe(0, start),
+            Keyframe(1000, zoom),
+            Keyframe(1500, end)
+        )
+
+        val timeline = ExcursionTimeline(
+            settings.copy(keyframes = keys)
+        )
+
+        assertEquals(zoom, timeline.viewAtTime(1000))
+
+        val before = timeline.viewAtFrame(29).spanX / zoom.spanX
+        val after = zoom.spanX / timeline.viewAtFrame(31).spanX
+
+        assertTrue(before > 1.04)
+        assertEquals(before, after, 1e-10)
+    }
+
+    // 13. Проверка согласования скоростей и заданных пауз
+    @Test
+    fun unequalSpeedsMeetAtKeyAndExplicitPauseIsKept() {
+
+        val end = ViewRect(0.0, 3.0, 3.0, 5.0)
+
+        val keys = listOf(
+            Keyframe(0, start),
+            Keyframe(500, shifted),
+            Keyframe(1500, end),
+            Keyframe(1800, end)
+        )
+
+        val timeline = ExcursionTimeline(
+            settings.copy(keyframes = keys)
+        )
+
+        // Вычисляем скорость до и после ключевого кадра
+        val incoming =
+            (shifted.centerX - timeline.viewAtTime(499).centerX) * 1000
+
+        val outgoing =
+            (timeline.viewAtTime(501).centerX - shifted.centerX) * 1000
+
+        // Проверяем согласование скоростей
+        assertEquals(4.0 / 3.0, incoming, 0.01)
+        assertEquals(4.0 / 3.0, outgoing, 0.01)
+
+        // Проверяем сохранение специально заданной паузы
+        assertEquals(end, timeline.viewAtTime(1600))
+    }
 }

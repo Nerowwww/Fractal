@@ -1,8 +1,11 @@
 package ru.smak.fractal05_405_2026.application.excursion
 
 import ru.smak.fractal05_405_2026.domain.excursion.ExcursionSettings
+import ru.smak.fractal05_405_2026.domain.excursion.SmoothStepEasing
 import ru.smak.fractal05_405_2026.domain.plane.Plane
 import ru.smak.fractal05_405_2026.domain.plane.ViewRect
+import kotlin.math.hypot
+import kotlin.math.ln
 import kotlin.math.roundToLong
 
 /**
@@ -171,12 +174,65 @@ class ExcursionTimeline(
             (position - positions[left]).toDouble() /
                     (positions[right] - positions[left])
 
+        // Выбор функции плавности с учётом соседних кадров
+        val curve = if (easing === SmoothStepEasing) {
+            SmoothStepEasing.forSegment(
+                speed(left - 1, positions),
+                speed(left, positions),
+                speed(right, positions)
+            )
+        } else {
+            easing
+        }
+
         // Вычисляем промежуточные координаты и масштаб
         return interpolator.interpolate(
             keys[left].view,
             keys[right].view,
             progress,
-            easing
+            curve
         )
+    }
+
+    // Расчёт скорости движения камеры
+    private fun speed(i: Int, positions: LongArray): Double {
+
+        if (i !in 0 until keys.lastIndex) return 0.0
+
+        val a = keys[i].view
+        val b = keys[i + 1].view
+
+        fun axis(
+            from: Double,
+            to: Double,
+            shift: Double
+        ): Double {
+
+            // Изменение масштаба
+            val zoom = ln(to) - ln(from)
+
+            // Логарифмическое среднее размеров области
+            val span = if (zoom == 0.0) {
+                from
+            } else {
+                (to - from) / zoom
+            }
+
+            return hypot(shift / span, zoom)
+        }
+
+        val x = axis(
+            a.spanX,
+            b.spanX,
+            b.centerX - a.centerX
+        )
+
+        val y = axis(
+            a.spanY,
+            b.spanY,
+            b.centerY - a.centerY
+        )
+
+        return hypot(x, y) / (positions[i + 1] - positions[i])
     }
 }
