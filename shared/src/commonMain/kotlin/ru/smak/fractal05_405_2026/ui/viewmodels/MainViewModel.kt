@@ -44,6 +44,7 @@ class MainViewModel(
 
     fun restoreFractal(savedPlane: Plane, config: RenderConfig, baseNMax: Int, dynamicIterations: Boolean) {
         iterationsCalculator = createIterationsCalculator(baseNMax)
+        basePlane = savedPlane.copy()
         plane = savedPlane.copy(width = plane.width, height = plane.height)
         rSquared = config.rSquared
         currentFormulaType = config.fractalType
@@ -88,14 +89,14 @@ class MainViewModel(
     private var panLastPoint: Offset? = null
 
     private fun beginUserAction() {
-        if (actionStartPlane == null) actionStartPlane = plane.copy()
+        if (actionStartPlane == null) actionStartPlane = basePlane.copy()
     }
 
     private fun finishUserAction() {
         val before = actionStartPlane ?: return
         actionStartPlane = null
-        if (before.xMin == plane.xMin && before.xMax == plane.xMax &&
-            before.yMin == plane.yMin && before.yMax == plane.yMax
+        if (before.xMin == basePlane.xMin && before.xMax == basePlane.xMax &&
+            before.yMin == basePlane.yMin && before.yMax == basePlane.yMax
         ) return
 
         if (undoHistory.size == MAX_UNDO_STEPS) undoHistory.removeAt(0)
@@ -106,7 +107,9 @@ class MainViewModel(
     fun undo() {
         if (actionStartPlane != null) return
         val previous = undoHistory.removeLastOrNull() ?: return
-        plane = previous.copy(width = plane.width, height = plane.height)
+        restoredNMax = null
+        basePlane = previous.copy()
+        updatePlane()
         canUndo = undoHistory.isNotEmpty()
     }
 
