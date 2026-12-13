@@ -62,6 +62,10 @@ class MainViewModel(
         initialYLength = 2.0,
     )
 
+    fun toggleDynamicIterations() {
+        isDynamicIterationsEnabled = !isDynamicIterationsEnabled
+    }
+
     private var iterationsCalculator by mutableStateOf(createIterationsCalculator(baseNMax))
 
     var isDynamicIterationsEnabled by mutableStateOf(true)
@@ -146,9 +150,10 @@ class MainViewModel(
         isDynamicIterationsEnabled = enabled
     }
 
-    fun toggleDynamicIterations() {
-        setDynamicIterations(!isDynamicIterationsEnabled)
+    fun openFractalAnimation() {
+        // TODO: открыть окно экскурсии по фракталу
     }
+
 
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return

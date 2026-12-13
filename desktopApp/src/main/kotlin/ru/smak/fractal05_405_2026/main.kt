@@ -1,22 +1,25 @@
 package ru.smak.fractal05_405_2026
-
+import ru.smak.fractal05_405_2026.ui.FractalMenuBar
 import androidx.compose.runtime.remember
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyShortcut
-import androidx.compose.ui.window.MenuBar
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import ru.smak.fractal05_405_2026.ui.SaveFractalItem
-import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
-import ru.smak.fractal05_405_2026.domain.math.FractalType
+import ru.smak.fractal05_405_2026.application.FractalImageSaver
 import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.math.Mandelbrot
+import ru.smak.fractal05_405_2026.storage.JvmImageExporter
 import ru.smak.fractal05_405_2026.ui.App
 import ru.smak.fractal05_405_2026.ui.dialogs.SwingFractalFileDialogs
+import ru.smak.fractal05_405_2026.ui.dialogs.SwingImageExportDialogs
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 import ru.smak.fractal05_405_2026.ui.JuliaWindow
+import androidx.compose.ui.input.key.Key
 
 fun main() = application {
     val nMax = 200
@@ -26,6 +29,17 @@ fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
         title = "Fractal05-405-2026 | N_max = ${viewModel.currentNMax}",
+        onPreviewKeyEvent = { keyEvent ->
+            if (keyEvent.type == KeyEventType.KeyDown &&
+                keyEvent.isCtrlPressed &&
+                keyEvent.key == Key.Z
+            ) {
+                viewModel.undo()
+                true
+            } else {
+                false
+            }
+        }
     ) {
         val config = viewModel.currentRenderConfig
         val renderer = remember(config) {
@@ -39,54 +53,28 @@ fun main() = application {
             FractalFileViewModel(viewModel, SwingFractalFileDialogs(window))
         }
 
-        MenuBar {
-            Menu("Файл") {
-                Item("Открыть…", onClick = fileViewModel::openFractal)
-                Item("Сохранить…", onClick = fileViewModel::saveFractal)
-                Separator()
-                SaveFractalItem(
-                    parent = window,
-                    getPlane = { viewModel.plane },
+        val scope = rememberCoroutineScope()
+        val imageDialogs = remember(window) { SwingImageExportDialogs(window) }
+        val exporter = remember { JvmImageExporter() }
+
+        App(
+            viewModel = viewModel,
+            fileViewModel = fileViewModel,
+            painter = painter,
+            onSaveImage = {
+                FractalImageSaver.saveFractal(
+                    plane = viewModel.plane,
                     renderer = renderer,
-                    getNMax = { viewModel.currentNMax },
+                    scope = scope,
+                    dialogs = imageDialogs,
+                    exporter = exporter,
+                    nMax = viewModel.currentNMax,
                 )
-            }
-
-            Menu("Фрактал") {
-                CheckboxItem(
-                    text = "Динамическое число итераций",
-                    checked = viewModel.isDynamicIterationsEnabled,
-                    onCheckedChange = { viewModel.setDynamicIterations(it) },
-                )
-                Menu("Формула") {
-                    FractalType.entries.forEach { type ->
-                        CheckboxItem(type.displayName, checked = viewModel.currentFormulaType == type,
-                            onCheckedChange = { viewModel.currentFormulaType = type })
-                    }
-                }
-                Menu("Цветовая схема") {
-                    ColorSchemeType.entries.forEach { type ->
-                        CheckboxItem(type.displayName, checked = viewModel.currentColorType == type,
-                            onCheckedChange = { viewModel.currentColorType = type })
-                    }
-                }
-            }
-
-            Menu("Правка") {
-                Item(
-                    text = "Отменить действие",
-                    onClick = { viewModel.undo() },
-                    shortcut = KeyShortcut(Key.Z, ctrl = true),
-                    enabled = viewModel.canUndo,
-                )
-            }
-
-        }
-
-        App(viewModel, painter)
+            },
+        )
     }
-
     viewModel.juliaPoint?.let { c ->
         JuliaWindow(viewModel, c, nMax, viewModel.currentFormulaType, viewModel.currentColorType)
     }
 }
+
