@@ -4,20 +4,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyShortcut
-import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import ru.smak.fractal05_405_2026.application.JCodecVideoEncoder
 import ru.smak.fractal05_405_2026.application.excursion.FrameGeneratorImpl
-import ru.smak.fractal05_405_2026.ui.SaveFractalItem
-import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
-import ru.smak.fractal05_405_2026.domain.math.FractalType
+import ru.smak.fractal05_405_2026.application.excursion.JCodecVideoEncoder
 import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.math.Mandelbrot
 import ru.smak.fractal05_405_2026.ui.App
-import ru.smak.fractal05_405_2026.ui.SaveFractalItem
+import ru.smak.fractal05_405_2026.ui.FractalMenuBar
 import ru.smak.fractal05_405_2026.ui.JuliaWindow
 import ru.smak.fractal05_405_2026.ui.dialogs.SwingFractalFileDialogs
 import ru.smak.fractal05_405_2026.ui.dialogs.SwingVideoExportDialogs
@@ -32,9 +26,9 @@ import ru.smak.fractal05_405_2026.domain.plane.ViewRect as ExcursionViewRect
 fun main() = application {
     val nMax = 200
     val rSquared = 4.0
-    var showExcursionWindow by remember {
-        mutableStateOf(false)
-    }
+//    var showExcursionWindow by remember {
+//        mutableStateOf(false)
+//    }
     val viewModel = remember { MainViewModel(nMax) }
 
     Window(
@@ -92,7 +86,7 @@ fun main() = application {
         App(viewModel, painter)
 
         // Отдельное окно экскурсии
-        if (showExcursionWindow) {
+        if (viewModel.showExcursionWindow == true) {
             ExcursionWindow(
                 viewModel = excursionViewModel,
 
@@ -108,7 +102,7 @@ fun main() = application {
                 renderFrame = renderExcursionFrame,
 
                 onClose = {
-                    showExcursionWindow = false
+                    viewModel.showExcursionWindow = false
                 },
             )
         }

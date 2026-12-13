@@ -2,6 +2,7 @@ package ru.smak.fractal05_405_2026.ui.viewmodels
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
@@ -40,6 +41,8 @@ class MainViewModel(
 
     // Сохраняем точное число итераций из файла до следующего перемещения/приближения.
     private var restoredNMax by mutableStateOf<Int?>(null)
+    var showExcursionWindow by mutableStateOf(false)
+
     val baseNMax: Int get() = iterationsCalculator.baseNMax
 
     fun restoreFractal(savedPlane: Plane, config: RenderConfig, baseNMax: Int, dynamicIterations: Boolean) {
@@ -152,6 +155,8 @@ class MainViewModel(
 
     fun openFractalAnimation() {
         // TODO: открыть окно экскурсии по фракталу
+        showExcursionWindow = true
+
     }
 
 
