@@ -2,28 +2,38 @@ package ru.smak.fractal05_405_2026
 
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import ru.smak.fractal05_405_2026.application.excursion.FrameGeneratorImpl
 import ru.smak.fractal05_405_2026.application.excursion.JCodecVideoEncoder
 import ru.smak.fractal05_405_2026.domain.math.DynamicIterationsCalculator
+import ru.smak.fractal05_405_2026.application.FractalImageSaver
 import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
 import ru.smak.fractal05_405_2026.application.storage.FractalFile
 import ru.smak.fractal05_405_2026.domain.math.Mandelbrot
 import ru.smak.fractal05_405_2026.domain.plane.Plane
 import ru.smak.fractal05_405_2026.domain.plane.ViewRect
+import ru.smak.fractal05_405_2026.storage.JvmImageExporter
 import ru.smak.fractal05_405_2026.ui.App
 import ru.smak.fractal05_405_2026.ui.ExcursionWindow
 import ru.smak.fractal05_405_2026.ui.FractalMenuBar
 import ru.smak.fractal05_405_2026.ui.JuliaWindow
 import ru.smak.fractal05_405_2026.ui.dialogs.SwingFractalFileDialogs
 import ru.smak.fractal05_405_2026.ui.dialogs.SwingVideoExportDialogs
+import ru.smak.fractal05_405_2026.ui.dialogs.SwingImageExportDialogs
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.ExcursionViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 import java.awt.image.BufferedImage
 import java.awt.image.DataBufferInt
+import ru.smak.fractal05_405_2026.ui.JuliaWindow
+import androidx.compose.ui.input.key.Key
 
 fun main() = application {
     val nMax = 200
@@ -87,20 +97,25 @@ fun main() = application {
 
         }
 
-        FractalMenuBar(viewModel, fileViewModel, renderer)
-        App(viewModel, painter)
+        val scope = rememberCoroutineScope()
+        val imageDialogs = remember(window) { SwingImageExportDialogs(window) }
+        val exporter = remember { JvmImageExporter() }
 
-        if (viewModel.showExcursionWindow) {
-            ExcursionWindow(
-                viewModel = excursionViewModel,
-                currentView = {
-                    val current = viewModel.plane
-                    ViewRect(current.xMin, current.xMax, current.yMin, current.yMax)
-                },
-                createFrameRenderer = createExcursionRenderer,
-                onClose = viewModel::closeFractalAnimation,
-            )
-        }
+        App(
+            viewModel = viewModel,
+            fileViewModel = fileViewModel,
+            painter = painter,
+            onSaveImage = {
+                FractalImageSaver.saveFractal(
+                    plane = viewModel.plane,
+                    renderer = renderer,
+                    scope = scope,
+                    dialogs = imageDialogs,
+                    exporter = exporter,
+                    nMax = viewModel.currentNMax,
+                )
+            },
+        )
     }
 
 

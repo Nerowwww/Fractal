@@ -1,6 +1,10 @@
 package ru.smak.fractal05_405_2026.ui
 
+//import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.MenuBar
+
+
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
@@ -10,7 +14,6 @@ import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.math.FractalType
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
-
 
 @Composable
 fun FrameWindowScope.FractalMenuBar(
@@ -30,6 +33,7 @@ fun FrameWindowScope.FractalMenuBar(
                 getNMax = { viewModel.currentNMax },
             )
         }
+
         Menu("Фрактал") {
             CheckboxItem(
                 text = "Динамическое число итераций",
