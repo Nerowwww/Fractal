@@ -16,9 +16,11 @@ import ru.smak.fractal05_405_2026.ui.dialogs.SwingFractalFileDialogs
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
+import ru.smak.fractal05_405_2026.ui.JuliaWindow
 
 fun main() = application {
     val nMax = 200
+    val rSquared = 4.0
     val viewModel = remember { MainViewModel(nMax) }
 
     Window(
@@ -82,5 +84,9 @@ fun main() = application {
         }
 
         App(viewModel, painter)
+    }
+
+    viewModel.juliaPoint?.let { c ->
+        JuliaWindow(viewModel, c, nMax, viewModel.currentFormulaType, viewModel.currentColorType)
     }
 }
