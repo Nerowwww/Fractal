@@ -24,7 +24,8 @@ import ru.smak.fractal05_405_2026.domain.model.ViewRect
 
 class ExcursionViewModel(
     private val frameGenerator: FrameGenerator,
-    private val encoder: VideoEncoder
+    private val encoder: VideoEncoder,
+    private val dialogs: VideoExportDialogs
 ) : ViewModel() {
 
     private val scope = CoroutineScope(

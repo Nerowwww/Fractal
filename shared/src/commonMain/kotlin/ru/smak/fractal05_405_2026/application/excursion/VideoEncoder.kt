@@ -7,6 +7,7 @@ interface VideoEncoder {
     fun encode(
         frames: Sequence<BufferedImage>,
         fps: Int,
-        outputFile: File
+        outputPath: String,
+        isCancelled: () -> Boolean = { false }
     )
 }
