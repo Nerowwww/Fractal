@@ -27,7 +27,6 @@ import java.awt.image.DataBufferInt
 
 fun main() = application {
     val nMax = 200
-    val rSquared = 4.0
     val viewModel = remember { MainViewModel(nMax) }
 
     Window(

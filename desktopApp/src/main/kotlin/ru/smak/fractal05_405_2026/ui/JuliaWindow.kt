@@ -7,13 +7,13 @@ import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
-import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.smak.fractal05_405_2026.domain.math.Complex
 import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.math.Julia
 import ru.smak.fractal05_405_2026.domain.model.RenderConfig
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.JuliaViewModel
+import kotlin.math.abs
 
 @Composable
 fun JuliaWindow(
@@ -55,7 +55,7 @@ fun JuliaWindow(
     }
     val juliaPainter = remember(juliaRenderer) { ComposableFractalPainter(juliaRenderer) }
     val sign = if (c.im >= 0) "+" else "-"
-    val title = "Множество Жюлиа(с = ${"%.2f".format(c.re)} ${sign} ${"%.2f".format(c.im)}i) | N_max = ${juliaConfig.nMax}}"
+    val title = "Множество Жюлиа(с = ${"%.2f".format(c.re)} $sign ${"%.2f".format(abs(c.im))}i) | N_max = ${juliaConfig.nMax}"
     Window(
         onCloseRequest = onClose,
         title = title,
