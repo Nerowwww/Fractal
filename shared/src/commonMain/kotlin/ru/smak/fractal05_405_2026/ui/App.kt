@@ -2,7 +2,6 @@ package ru.smak.fractal05_405_2026.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -17,16 +16,13 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
-import ru.smak.fractal05_405_2026.domain.model.RenderConfig
-import ru.smak.fractal05_405_2026.application.FractalImageSaver
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
-import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
-import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
-import ru.smak.fractal05_405_2026.ui.viewmodels.FractalFileViewModel
+import ru.smak.fractal05_405_2026.ui.viewmodels.FractalViewModel
+
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun App(
-    viewModel: MainViewModel,
+    viewModel: FractalViewModel,
     painter: ComposableFractalPainter,
 ) {
     MaterialTheme {
