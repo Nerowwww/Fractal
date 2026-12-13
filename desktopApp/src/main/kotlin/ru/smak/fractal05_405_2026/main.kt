@@ -4,6 +4,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import ru.smak.fractal05_405_2026.application.rendering.FractalRenderer
+import ru.smak.fractal05_405_2026.application.storage.FractalFile
 import ru.smak.fractal05_405_2026.domain.math.Mandelbrot
 import ru.smak.fractal05_405_2026.ui.App
 import ru.smak.fractal05_405_2026.ui.dialogs.SwingFractalFileDialogs
@@ -30,7 +31,7 @@ fun main() = application {
         }
         val painter = remember(renderer) { ComposableFractalPainter(renderer) }
         val fileViewModel = remember(viewModel, window) {
-            FractalFileViewModel(viewModel, SwingFractalFileDialogs(window))
+            FractalFileViewModel(viewModel, SwingFractalFileDialogs(window), FractalFile)
         }
         FractalMenuBar(viewModel, fileViewModel, renderer)
         App(viewModel, painter)

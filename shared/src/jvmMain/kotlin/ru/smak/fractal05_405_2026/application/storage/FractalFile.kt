@@ -4,13 +4,14 @@ import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.math.FractalType
 import ru.smak.fractal05_405_2026.domain.plane.Plane
 import ru.smak.fractal05_405_2026.domain.model.RenderConfig
+import ru.smak.fractal05_405_2026.application.storage.FractalFileStorage
 import java.io.File
 import java.util.Properties
 
-// Теперь это actual для того expect, что мы создали выше
-actual object FractalFile {
 
-    actual fun save(filePath: String, document: FractalDocument) {
+object FractalFile: FractalFileStorage {
+
+    override fun save(filePath: String, document: FractalDocument) {
         validate(document)
         val file = File(filePath) // Создаем File здесь
         val config = document.config
@@ -31,7 +32,7 @@ actual object FractalFile {
         file.outputStream().use { properties.store(it, "Fractal settings") }
     }
 
-    actual fun load(filePath: String): FractalDocument {
+    override fun load(filePath: String): FractalDocument {
         val file = File(filePath) // Создаем File здесь
         require(file.length() <= 65536) { "Файл слишком большой." }
         val properties = Properties().apply { file.inputStream().use { load(it) } }
