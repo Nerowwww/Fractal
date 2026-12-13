@@ -1,233 +1,175 @@
+
 package ru.smak.fractal05_405_2026.ui.viewmodels
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import ru.smak.fractal05_405_2026.application.DefaultCameralInterpolator
-import ru.smak.fractal05_405_2026.application.interfaces.FrameGenerator
-import ru.smak.fractal05_405_2026.application.interfaces.VideoEncoder
-import ru.smak.fractal05_405_2026.application.model.ExcursionSettings
-import ru.smak.fractal05_405_2026.domain.model.KeyFrame
-import ru.smak.fractal05_405_2026.domain.model.ViewRect
+import kotlinx.coroutines.*
+import ru.smak.fractal05_405_2026.application.excursion.*
+import ru.smak.fractal05_405_2026.domain.excursion.*
+import ru.smak.fractal05_405_2026.domain.plane.Plane
+import ru.smak.fractal05_405_2026.domain.plane.ViewRect
+import ru.smak.fractal05_405_2026.ui.dialogs.VideoExportDialogs
+import java.awt.image.BufferedImage
 
 class ExcursionViewModel(
-    private val frameGenerator: FrameGenerator,
-    private val encoder: VideoEncoder,
-    private val dialogs: VideoExportDialogs
+    frameGenerator: FrameGenerator,
+    encoder: VideoEncoder,
+    private val dialogs: VideoExportDialogs,
 ) : ViewModel() {
 
-    private val scope = CoroutineScope(
-        SupervisorJob() + Dispatchers.Main
-    )
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val saver = ExcursionVideoSaver(frameGenerator, encoder, dialogs)
 
-    val keyframes = mutableStateListOf<KeyFrame>()
+    val keyframes = mutableStateListOf<ViewRect>()
 
-    var settings by mutableStateOf(ExcursionSettings())
+    var durationSeconds by mutableIntStateOf(10)
+        private set
+    var fps by mutableIntStateOf(30)
+        private set
+    var width by mutableIntStateOf(1280)
+        private set
+    var height by mutableIntStateOf(720)
         private set
 
-    var progress by mutableStateOf(0f)
+    var progress by mutableFloatStateOf(0f)
         private set
-
     var status by mutableStateOf("Ожидание")
         private set
-
     var isRunning by mutableStateOf(false)
         private set
-
     var error by mutableStateOf<String?>(null)
         private set
 
     private var job: Job? = null
 
-    private var nextId = 1L
-
-    private val interpolator = DefaultCameralInterpolator()
-
-    // Добавление ключевого кадра
     fun add(view: ViewRect) {
-
-        keyframes.add(
-            KeyFrame(
-                id = nextId++,
-                title = "Кадр ${keyframes.size + 1}",
-                view = view
-            )
-        )
+        keyframes.add(view)
     }
 
-    // Удаление ключевого кадра
     fun remove(index: Int) {
-
         if (index in keyframes.indices) {
             keyframes.removeAt(index)
         }
     }
 
-    // Изменение порядка ключевых кадров
-    fun move(index: Int, delta: Int) {
+    fun update(index: Int, view: ViewRect) {
+        if (index in keyframes.indices) {
+            keyframes[index] = view
+        }
+    }
 
+    fun move(index: Int, delta: Int) {
         val target = index + delta
 
-        if (index in keyframes.indices &&
-            target in keyframes.indices
-        ) {
+        if (index !in keyframes.indices ||
+            target !in keyframes.indices
+        ) return
 
-            val item = keyframes.removeAt(index)
-
-            keyframes.add(target, item)
-        }
+        val item = keyframes.removeAt(index)
+        keyframes.add(target, item)
     }
 
-    // Изменение выбранного ключевого кадра
-    fun update(index: Int, view: ViewRect) {
-
-        if (index in keyframes.indices) {
-
-            keyframes[index] = keyframes[index].copy(
-                view = view
-            )
-        }
-    }
-
-    // Изменение настроек видео
     fun updateSettings(
-        duration: Int = settings.durationSeconds,
-        fps: Int = settings.fps,
-        width: Int = settings.width,
-        height: Int = settings.height
+        duration: Int = durationSeconds,
+        newFps: Int = fps,
+        newWidth: Int = width,
+        newHeight: Int = height,
     ) {
-
-        runCatching {
-
-            ExcursionSettings(
-                durationSeconds = duration,
-                fps = fps,
-                width = width,
-                height = height
-            )
-
-        }.onSuccess {
-
-            settings = it
-            error = null
-
-        }.onFailure {
-
-            error = it.message
-        }
+        if (duration in 1..3600) durationSeconds = duration
+        if (newFps in 1..60) fps = newFps
+        if (newWidth in 160..3840 && newWidth % 2 == 0) width = newWidth
+        if (newHeight in 120..2160 && newHeight % 2 == 0) height = newHeight
     }
 
-    // Запуск генерации видео
-    fun start(path: String) {
-
+    fun start(renderFrame: (Plane) -> BufferedImage) {
         if (isRunning) return
 
         if (keyframes.size < 2) {
-
-            error = "Добавьте, пожалуйста, минимум два кадра :)"
+            error = "Добавьте минимум два ключевых кадра."
             return
         }
 
-        val frames = keyframes.toList()
-        val config = settings
+        val durationMs = durationSeconds * 1000L
+
+        val keys = keyframes.mapIndexed { index, view ->
+            Keyframe(
+                timeMs = durationMs * index / (keyframes.size - 1),
+                view = view,
+            )
+        }
+
+        val settings = try {
+            ExcursionSettings(
+                keyframes = keys,
+                durationMs = durationMs,
+                fps = fps,
+                width = width,
+                height = height,
+                easing = SmoothStepEasing,
+            )
+        } catch (e: IllegalArgumentException) {
+            error = e.message ?: "Некорректные настройки."
+            return
+        }
 
         isRunning = true
         progress = 0f
         error = null
-        status = "Генерация видео..."
+        status = "Подготовка видео..."
 
         job = scope.launch {
-
             try {
-
-                val taskContext = currentCoroutineContext()
-
-                withContext(Dispatchers.IO) {
-
-                    encoder.encode(
-                        outputPath = path,
-                        width = config.width,
-                        height = config.height,
-                        fps = config.fps,
-                        frameCount = config.totalFrames,
-
-                        frameAt = { index ->
-
-                            val p = if (config.totalFrames <= 1) {
-                                1.0
-                            } else {
-                                index.toDouble() /
-                                        (config.totalFrames - 1)
-                            }
-
-                            // Определяем положение камеры
-                            val view = interpolator.at(
-                                frames,
-                                p
-                            )
-
-                            // Генерируем изображение
-                            frameGenerator.generate(
-                                view,
-                                config
-                            )
-                        },
-
-                        isCancelled = {
-                            !taskContext.isActive
-                        },
-
-                        progress = { value ->
-
-                            scope.launch {
-                                progress = value.toFloat()
-                            }
-                        }
-                    )
+                val target = dialogs.chooseSaveTarget() ?: run {
+                    status = "Сохранение отменено."
+                    return@launch
                 }
 
-                progress = 1f
-                status = "Ура, победа! Видео успешно создано!"
+                val result = saver.encodeToFile(
+                    settings = settings,
+                    outputPath = target.format.ensureExtension(target.filePath),
+                    renderer = renderFrame,
+                    onProgress = { current, total ->
+                        progress = current.toFloat() / total.coerceAtLeast(1)
+                        status = "Создание кадра $current из $total"
+                    },
+                )
 
+                when (result) {
+                    is VideoSaveResult.Success -> {
+                        progress = 1f
+                        status = "Видео успешно создано."
+                        dialogs.showSuccess(result.filePath)
+                    }
+
+                    VideoSaveResult.Cancelled -> {
+                        status = "Генерация остановлена."
+                    }
+
+                    is VideoSaveResult.Error -> {
+                        error = result.message
+                        status = "Ошибка генерации."
+                        dialogs.showError(result.message)
+                    }
+                }
             } catch (e: CancellationException) {
-
                 status = "Генерация остановлена."
-
+                throw e
             } catch (e: Exception) {
-
-                error = e.message ?: "Ошибка создания видео :("
-                status = "Ошибка :((("
-
+                error = e.message ?: "Не удалось создать видео."
+                status = "Ошибка генерации."
             } finally {
-
                 isRunning = false
             }
         }
     }
 
-    // Остановка генерации
     fun cancel() {
-
         job?.cancel()
     }
 
     override fun onCleared() {
-
         job?.cancel()
         scope.cancel()
-
         super.onCleared()
     }
 }
